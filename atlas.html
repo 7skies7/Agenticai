@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="beige">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — skill-aware chat platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Open+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+
+
+
+:root{
+  --sans:"Instrument Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  --display:var(--sans);
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.32,.72,.28,1);
+}
+[data-theme="claude"]{
+  --bg:#FAF9F5; --chrome:#F0EEE6; --surface:#FFFFFF; --surface2:#F2F0E8;
+  --ink:#1F1E1D; --muted:#6A6963; --faint:#8F8D86;
+  --rule:#E6E3DA; --rule-soft:#F0EEE6;
+  --accent:#B85535; --accent-fill:#D97757; --accent-dk:#A34627;
+  --btn:#B85535; --btn-hover:#A34627; --btn-fg:#FFFFFF;
+  --olive:#2E7D5B; --brick:#B3261E; --gold:#8A6D1F;
+  --shadow:rgba(60,48,38,.11);
+}
+:root,[data-theme="slate"]{
+  --bg:#EBEEF2; --chrome:#FFFFFF; --surface:#FFFFFF; --surface2:#F5F7F9;
+  --ink:#12161C; --muted:#5B646F; --faint:#8B95A1;
+  --rule:#DCE1E7; --rule-soft:#EAEEF2;
+  --accent:#1F4FD8; --accent-fill:#1F4FD8; --accent-dk:#173BA5; --btn:#1F4FD8; --btn-hover:#173BA5; --btn-fg:#FFFFFF;
+  --olive:#0E7C5A; --brick:#B25316; --gold:#8A6410;
+  --shadow:rgba(18,22,28,.10);
+}
+[data-theme="beige"]{
+  --bg:#F7F3EA; --chrome:#EFE8D9; --surface:#FFFDF9; --surface2:#F2ECDE;
+  --ink:#262219; --muted:#665F55; --faint:#8B8477;
+  --rule:#E3DACA; --rule-soft:#EFE9DD;
+  --accent:#B8492A; --accent-fill:#D2603C; --accent-dk:#A03A1F;
+  --btn:#B8492A; --btn-hover:#A03A1F; --btn-fg:#FFFFFF;
+  --olive:#31704A; --brick:#A82820; --gold:#7F6412;
+  --shadow:rgba(70,55,35,.11);
+}
+[data-theme="dark"]{
+  --bg:#0E1114; --chrome:#161A1F; --surface:#161A1F; --surface2:#1C2126;
+  --ink:#E4E8EC; --muted:#98A2AD; --faint:#6B7580;
+  --rule:#272D34; --rule-soft:#1F252B;
+  --accent:#6E93F5; --accent-fill:#6E93F5; --accent-dk:#8FACF7; --btn:#6E93F5; --btn-hover:#8FACF7; --btn-fg:#0E1114;
+  --olive:#3FBF93; --brick:#DE8B52; --gold:#D3A33C;
+  --shadow:rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+  font-size:14px;line-height:1.55;letter-spacing:.16px;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font-family:inherit;color:inherit}
+h1,h2{margin:0;font-weight:600;letter-spacing:-.02em}
+
+.app{height:100vh;display:grid;grid-template-rows:auto 1fr}
+
+.top{background:var(--chrome);border-top:4px solid var(--accent-fill);border-bottom:1px solid var(--rule);
+  display:flex;align-items:center;gap:11px;padding:0 16px;height:52px}
+.brand{font-weight:600;font-size:15px;letter-spacing:-.02em}
+.brand em{font-style:normal;color:var(--faint);font-weight:400}
+.chip{font-family:var(--mono);font-size:10.5px;color:var(--muted);border:1px solid var(--rule);
+  padding:3px 8px;border-radius:3px;white-space:nowrap}
+.sp{margin-left:auto}
+.themes{display:flex;gap:0;border:1px solid var(--rule);border-radius:999px;overflow:hidden}
+.themes button{background:none;border:0;padding:5px 11px;font-size:11px;color:var(--muted);cursor:pointer}
+.themes button:hover{color:var(--ink)}
+.themes button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.themes button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+
+.menu{display:flex;gap:2px;margin-left:6px;overflow-x:auto}
+.mitem{position:relative;background:none;border:0;padding:16px 13px;font-size:13.5px;
+  color:var(--muted);cursor:pointer;white-space:nowrap}
+.mitem:hover{color:var(--ink)}
+.exds-link{color:var(--accent);text-decoration:none}
+.exds-link:hover{color:var(--accent-dk)}
+.mitem[aria-current="true"]{color:var(--ink);font-weight:500}
+.mitem[aria-current="true"]::after{content:"";position:absolute;left:10px;right:10px;bottom:0;
+  height:2px;background:var(--accent-fill)}
+.mitem:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
+.withside{display:grid;grid-template-columns:198px 1fr;height:100%;overflow:hidden}
+@media (max-width:820px){.withside{grid-template-columns:1fr;overflow-y:auto}.side{border-right:0;border-bottom:1px solid var(--rule)}}
+.side{background:var(--chrome);border-right:1px solid var(--rule);padding:16px 0;overflow-y:auto}
+.side .nsec{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--faint);padding:0 16px;margin:20px 0 7px}
+.side .nsec:first-child{margin-top:0}
+.nitem{display:flex;align-items:center;gap:9px;width:100%;background:none;border:0;cursor:pointer;
+  padding:7px 16px;font-size:13.5px;color:var(--muted);border-left:2px solid transparent;text-align:left}
+.nitem:hover{color:var(--ink)}
+.nitem[aria-current="true"]{color:var(--ink);border-left-color:var(--accent);background:var(--surface2);font-weight:500}
+.nitem .ct{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--faint)}
+.nitem:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+
+.view{overflow:hidden;min-height:0;display:flex;flex-direction:column}
+.scroll{overflow-y:auto;flex:1;padding:24px 26px 40px}
+.vhead{display:flex;align-items:flex-end;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.vhead h1{font-family:var(--display);font-size:22px;font-weight:600;letter-spacing:-.01em}
+.vhead p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
+
+.btn{background:var(--surface);border:1px solid var(--rule);border-radius:999px;padding:8px 16px;
+  font-size:12.5px;cursor:pointer;transition:background-color .3s cubic-bezier(.39,.57,.56,1),border-color .15s}
+.btn:hover{border-color:var(--muted)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.pri{background:var(--btn);border-color:var(--btn);color:var(--btn-fg);font-weight:500}
+.btn.pri:hover{background:var(--btn-hover);border-color:var(--btn-hover)}
+
+.btn:disabled{opacity:.4;cursor:default}
+.tb{width:30px;height:28px;display:grid;place-items:center;background:none;cursor:pointer;
+  border:1px solid var(--rule);border-radius:999px;color:var(--muted);transition:.15s}
+.tb:hover:not(:disabled){color:var(--ink);border-color:var(--muted)}
+.tb:disabled{opacity:.34;cursor:default}
+.tb svg{width:10px;height:10px;fill:currentColor}
+.transport{display:flex;align-items:center;gap:5px}
+.tcount{font-family:var(--mono);font-size:10.5px;color:var(--faint);min-width:46px;text-align:center}
+.tcount b{color:var(--accent);font-weight:500}
+
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:6px}
+.pad{padding:16px}
+.ptitle{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--faint);padding:12px 16px 0}
+.gap{margin-top:18px}
+.note{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+
+/* ---------- chat ---------- */
+.chatcol{display:flex;flex-direction:column;height:100%;overflow:hidden}
+.pad-t,.pad-b{flex:0 1 0;transition:flex-grow .6s var(--ease)}
+.chatcol.idle .pad-t{flex-grow:1}
+.chatcol.idle .pad-b{flex-grow:1}
+.chatcol.idle .thread{flex-grow:0;padding:0}
+.chatcol.live .thread{flex-grow:1}
+.hero-h{font-family:var(--display);font-size:clamp(26px,3.6vw,34px);font-weight:600;letter-spacing:-.015em;text-align:center;
+  max-width:730px;margin:0 auto 22px;max-height:80px;overflow:hidden;
+  transition:opacity .3s var(--ease),max-height .5s var(--ease),margin .5s var(--ease)}
+.chatcol.live .hero-h{opacity:0;max-height:0;margin-bottom:0}
+.hero-help{max-width:600px;margin:18px auto 0;text-align:center;max-height:200px;overflow:hidden;
+  transition:opacity .3s var(--ease),max-height .5s var(--ease),margin .5s var(--ease)}
+.chatcol.live .hero-help{opacity:0;max-height:0;margin-top:0}
+.hero-help p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.7}
+.hero-help p b{font-family:var(--mono);color:var(--accent);font-weight:400}
+.cmds{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.cmd{font-family:var(--mono);font-size:12px;border:1px solid var(--rule);border-radius:999px;
+  padding:6px 14px;cursor:pointer;background:var(--surface);color:var(--muted);transition:.15s}
+.cmd:hover{border-color:var(--accent);color:var(--accent)}
+.cmd:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.composer-shell{position:relative;max-width:730px;margin:0 auto}
+.ctx{max-width:730px;margin:0 auto 9px;display:flex;align-items:center;gap:10px;
+  font-family:var(--mono);font-size:10px;color:var(--faint)}
+.ctx .track{flex:1;height:5px}
+.ctx b{color:var(--muted);font-weight:400}
+.thread{overflow-y:auto;flex:0 1 0;padding:24px 26px 8px;transition:flex-grow .6s var(--ease)}
+.inner{max-width:730px;margin:0 auto}
+.ask{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:13px 15px;margin-bottom:20px}
+.ask .who{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--faint);margin-bottom:4px}
+.ask p{margin:0;font-size:15px}
+
+.block{background:var(--surface);border:1px solid var(--rule);border-left:2px solid var(--rule);
+  border-radius:0 6px 6px 0;padding:12px 15px 13px;margin-bottom:11px;
+  animation:in .3s var(--ease) both}
+@keyframes in{from{opacity:0;transform:translateY(5px)}}
+.block .kind{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--faint);display:block;margin-bottom:7px}
+.block p{margin:0 0 9px}.block p:last-child{margin-bottom:0}
+.block[data-k="skill"]{border-left-color:var(--accent)}
+.block[data-k="skill"] .kind{color:var(--accent)}
+.block[data-k="chart"] ,.block[data-k="table"]{border-left-color:var(--olive)}
+.block[data-k="chart"] .kind,.block[data-k="table"] .kind{color:var(--olive)}
+.block[data-k="code"]{border-left-color:var(--gold)}
+.block[data-k="code"] .kind{color:var(--gold)}
+.block[data-k="citation"]{border-left-color:var(--brick)}
+.block[data-k="citation"] .kind{color:var(--brick)}
+.block[data-k="plan"]{border-left-color:var(--faint)}
+
+.plan-l{list-style:none;margin:0;padding:0;font-size:13.5px;color:var(--muted)}
+.plan-l li{padding:3px 0 3px 19px;position:relative}
+.plan-l li::before{content:"";position:absolute;left:2px;top:11px;width:5px;height:5px;border-radius:50%;background:var(--rule)}
+
+.runhead{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:9px}
+.runhead .id{font-family:var(--mono);font-size:12.5px;font-weight:500}
+.runhead .st{font-family:var(--mono);font-size:10px;color:var(--faint);margin-left:auto}
+.strace{border-left:1px solid var(--rule);margin:0;padding:0}
+.srow{display:grid;grid-template-columns:70px 1fr auto;gap:11px;padding:3px 0 3px 12px;
+  font-family:var(--mono);font-size:11px;line-height:1.6;position:relative;
+  animation:in .22s var(--ease) both}
+.srow::before{content:"";position:absolute;left:-3px;top:9px;width:5px;height:5px;
+  border-radius:50%;background:var(--accent-fill)}
+.srow .ph{color:var(--accent)}
+.srow .de{color:var(--muted);overflow-wrap:anywhere}
+.srow .tm{color:var(--faint);white-space:nowrap}
+.srow.warn::before{background:var(--brick)}
+.srow.warn .ph{color:var(--brick)}
+
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{text-align:left;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--faint);font-weight:400;padding:9px 11px;border-bottom:1px solid var(--rule);white-space:nowrap}
+.tbl td{padding:8px 11px;border-bottom:1px solid var(--rule-soft)}
+.tbl tbody tr{cursor:pointer}
+.tbl tbody tr:hover{background:var(--surface2)}
+.tbl tbody tr[aria-selected="true"]{background:var(--surface2)}
+.tbl .m{font-family:var(--mono);font-size:11.5px}
+.tbl .n{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:11.5px}
+.tbl .dim{color:var(--faint)}
+.tbl tr.hot td{color:var(--brick)}
+
+.badge{display:inline-block;font-family:var(--mono);font-size:9.5px;padding:2px 9px;border-radius:999px;
+  border:1px solid var(--rule);color:var(--muted);white-space:nowrap}
+.badge.b-executable{color:var(--accent);border-color:var(--accent)}
+.badge.b-hybrid,.badge.b-system,.badge.b-ok,.badge.b-active{color:var(--olive);border-color:var(--olive)}
+.badge.b-user,.badge.b-pending,.badge.b-fail{color:var(--brick);border-color:var(--brick)}
+
+.code{font-family:var(--mono);font-size:11.5px;line-height:1.65;white-space:pre;overflow-x:auto;
+  background:var(--surface2);border:1px solid var(--rule);border-radius:5px;padding:12px;margin:0}
+.code .c1{color:var(--accent)}.code .c2{color:var(--olive)}.code .c3{color:var(--faint)}
+.cite{display:grid;grid-template-columns:24px 1fr;gap:8px;font-family:var(--mono);font-size:11px;
+  color:var(--muted);padding:2px 0}
+.cite .k{color:var(--brick)}
+
+/* composer + slash */
+.cwrap{padding:10px 26px 20px;position:relative}
+.composer{background:var(--surface);border:1px solid var(--rule);border-radius:18px;
+  padding:12px 13px 9px;box-shadow:0 1px 3px var(--shadow);
+  transition:padding .45s var(--ease),box-shadow .45s var(--ease),border-color .18s}
+.composer:focus-within{border-color:var(--muted);box-shadow:0 2px 10px var(--shadow)}
+.chatcol.idle .composer{padding:16px 16px 11px;box-shadow:0 5px 26px var(--shadow)}
+.composer textarea{width:100%;border:0;background:none;resize:none;outline:0;display:block;
+  font-family:inherit;font-size:15px;line-height:1.55;color:var(--ink);
+  min-height:24px;max-height:184px;overflow-y:auto}
+.chatcol.idle .composer textarea{font-size:16px;min-height:50px}
+.composer textarea::placeholder{color:var(--faint)}
+.ctools{display:flex;align-items:center;gap:6px;margin-top:7px}
+.ctool{display:inline-flex;align-items:center;gap:5px;background:none;cursor:pointer;
+  border:1px solid var(--rule);border-radius:999px;padding:4px 10px;
+  font-size:11.5px;color:var(--muted);transition:.15s}
+.ctool:hover{color:var(--ink);border-color:var(--muted)}
+.ctool:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctool svg{width:11px;height:11px;fill:currentColor}
+.ctool .sl{font-family:var(--mono);color:var(--accent)}
+.sendcirc{width:30px;height:30px;border-radius:50%;border:0;flex:none;cursor:pointer;
+  background:var(--btn);color:var(--btn-fg);display:grid;place-items:center;transition:.15s}
+.sendcirc:hover:not(:disabled){background:var(--btn-hover)}
+.sendcirc:disabled{background:var(--rule);color:var(--faint);cursor:default}
+.sendcirc:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sendcirc svg{width:13px;height:13px;fill:currentColor}
+.chatcol.idle .transport{display:none}
+.hero-mark{width:26px;height:26px;margin:0 auto 16px;display:block;color:var(--accent-fill)}
+.chatcol.live .hero-mark{opacity:0;max-height:0;margin-bottom:0;overflow:hidden;
+  transition:opacity .3s var(--ease),max-height .5s var(--ease),margin .5s var(--ease)}
+.composer:focus-within{border-color:var(--accent)}
+.composer input{flex:1;border:0;background:none;font-size:14px;outline:0}
+.composer input::placeholder{color:var(--faint)}
+.slash{position:absolute;bottom:100%;left:0;right:0;margin-bottom:8px;
+  background:var(--surface);border:1px solid var(--rule);border-radius:10px;overflow:hidden;z-index:5;
+  box-shadow:0 6px 24px var(--shadow)}
+.slash[hidden]{display:none}
+.sitem{display:grid;grid-template-columns:1fr auto;gap:10px;padding:9px 13px;cursor:pointer;
+  border-bottom:1px solid var(--rule-soft)}
+.sitem:last-child{border-bottom:0}
+.sitem[aria-selected="true"]{background:var(--surface2)}
+.sitem .n{font-family:var(--mono);font-size:12.5px;color:var(--accent)}
+.sitem .d{font-size:12px;color:var(--muted);grid-column:1;margin-top:1px}
+.sitem .kd{font-family:var(--mono);font-size:9.5px;color:var(--faint);align-self:center}
+.sitem.off{cursor:default;color:var(--faint)}
+.sitem.off .n{color:var(--faint)}
+
+/* inspector */
+.insp{border-left:1px solid var(--rule);background:var(--surface);overflow-y:auto;padding:18px 15px}
+.meter-top{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;
+  color:var(--faint);margin-bottom:6px}
+.meter-top b{color:var(--ink);font-weight:500}
+.track{height:9px;background:var(--rule-soft);border-radius:2px;overflow:hidden;display:flex}
+.track i{display:block;height:100%;width:0;transition:width .45s var(--ease)}
+.mleg{margin-top:9px;display:grid;gap:3px;font-family:var(--mono);font-size:10px}
+.mleg div{display:flex;align-items:center;gap:7px;color:var(--muted)}
+.mleg em{width:7px;height:7px;border-radius:1px;flex:none}
+.mleg span{margin-left:auto;color:var(--faint);font-variant-numeric:tabular-nums}
+.kv{display:grid;grid-template-columns:88px 1fr;gap:2px 12px;font-family:var(--mono);font-size:11px;line-height:1.75}
+.kv dt{color:var(--faint)}.kv dd{margin:0;overflow-wrap:anywhere}
+.kv dd.ok{color:var(--olive)}.kv dd.bad{color:var(--brick)}
+
+/* stats / filters / forms shared */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:12px 14px}
+.stat .v{color:var(--ink)}
+.stat .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.stat .v{font-size:22px;font-weight:600;letter-spacing:-.03em;margin-top:2px;font-variant-numeric:tabular-nums}
+.stat .d{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.filters{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.fchip{background:none;border:1px solid var(--rule);border-radius:20px;padding:4px 11px;
+  font-size:11.5px;color:var(--muted);cursor:pointer}
+.fchip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.search{flex:1;min-width:140px;background:var(--surface);border:1px solid var(--rule);
+  border-radius:4px;padding:6px 11px;font-size:12.5px;outline:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media (max-width:1080px){.two{grid-template-columns:1fr}}
+.field{margin-bottom:13px}
+.field label{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--faint);margin-bottom:5px}
+.field input[type=text],.field textarea,.field select{width:100%;background:var(--surface2);
+  border:1px solid var(--rule);border-radius:4px;padding:8px 10px;font-size:13px;outline:0}
+.field textarea{font-family:var(--mono);font-size:12px;line-height:1.6;resize:vertical;min-height:60px}
+.field .hint{font-family:var(--mono);font-size:10px;color:var(--faint);margin-top:4px}
+.field .hint.warn{color:var(--brick)}
+.radios{display:flex;gap:7px;flex-wrap:wrap}
+.radio{border:1px solid var(--rule);border-radius:4px;padding:7px 12px;font-size:12.5px;cursor:pointer;
+  background:var(--surface2);color:var(--muted)}
+.radio[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--surface)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.tog{border:1px solid var(--rule);border-radius:20px;padding:4px 11px;font-family:var(--mono);
+  font-size:11px;cursor:pointer;background:var(--surface2);color:var(--muted)}
+.tog[aria-pressed="true"]{border-color:var(--olive);color:var(--olive);background:var(--surface)}
+.pipe{display:grid;gap:1px;background:var(--rule-soft);border:1px solid var(--rule);border-radius:5px;overflow:hidden}
+.pstage{background:var(--surface);padding:10px 13px;display:grid;grid-template-columns:18px 1fr auto;gap:11px;align-items:start}
+.pstage .ic{width:13px;height:13px;margin-top:3px;border-radius:50%;border:1.5px solid var(--rule)}
+.pstage.run .ic{border-color:var(--accent);border-top-color:transparent;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pstage.ok .ic{border-color:var(--olive);background:var(--olive)}
+.pstage.bad .ic{border-color:var(--brick);background:var(--brick)}
+.pstage .nm{font-size:13px;font-weight:500}
+.pstage .de{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:2px}
+.pstage.bad .de{color:var(--brick)}
+.pstage .t{font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+.pstage.idle{opacity:.45}
+.drop{border:1.5px dashed var(--rule);border-radius:6px;padding:32px 20px;text-align:center;cursor:pointer;background:var(--surface)}
+.drop:hover{border-color:var(--accent);background:var(--surface2)}
+.drop .big{font-size:15px;font-weight:500}
+.drop .sm{font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:5px}
+.tree{font-family:var(--mono);font-size:11.5px;line-height:1.9}
+.tree .lv2{padding-left:18px}.tree .lv3{padding-left:36px}
+.tree .sz{color:var(--faint);float:right}.tree .dir{color:var(--muted)}
+.bar{height:8px;border-radius:2px;background:var(--rule-soft);display:flex;overflow:hidden;margin:10px 0 8px}
+.bar i{display:block;height:100%}
+.bleg{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.bleg span{display:flex;align-items:center;gap:6px}.bleg em{width:7px;height:7px;border-radius:1px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.archgrid{grid-template-columns:1.45fr 1fr}
+.cgroup{border:1px solid var(--rule);background:var(--surface2);border-radius:8px;
+  padding:26px 12px 12px;margin-bottom:12px;position:relative}
+.cgroup::before{content:attr(data-label);position:absolute;top:8px;left:12px;
+  font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.cgroup[data-lane="write"]{border-style:dashed}
+.crow{display:grid;gap:8px}
+.crow.c4{grid-template-columns:repeat(4,1fr)}
+.crow.c2{grid-template-columns:repeat(2,1fr)}
+.crow.c1{grid-template-columns:1fr;max-width:230px}
+@media (max-width:640px){.crow.c4,.crow.c2{grid-template-columns:repeat(2,1fr)}}
+.cnode{background:var(--surface);border:1px solid var(--rule);border-left:2px solid var(--rule);
+  border-radius:0 6px 6px 0;padding:8px 9px;cursor:pointer;text-align:left;width:100%;
+  font-family:var(--sans);color:var(--ink);transition:.2s var(--ease)}
+.cnode:hover{border-color:var(--muted)}
+.cnode:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cnode .nm{display:block;font-size:12px;font-weight:500;letter-spacing:-.01em}
+.cnode .sb{display:block;font-family:var(--mono);font-size:9.5px;color:var(--faint);margin-top:2px;line-height:1.35}
+.cnode[data-lit="1"]{border-left-color:var(--accent-fill);background:var(--surface)}
+.cnode[data-lit="1"] .nm{color:var(--accent)}
+.cnode[data-now="1"]{border-color:var(--accent-fill);transform:translateY(-1px)}
+.cnode[aria-current="true"]{border-color:var(--muted)}
+.drop2{border:1.5px dashed var(--rule);border-radius:10px;padding:26px 20px;text-align:center;
+  background:var(--surface2);transition:.18s}
+.drop2.over{border-color:var(--accent-fill);background:var(--surface)}
+.drop2 .big{font-size:15px;font-weight:600}
+.drop2 .sm{font-family:var(--mono);font-size:10.5px;color:var(--faint);margin-top:6px}
+.dbtns{display:flex;gap:8px;justify-content:center;margin-top:14px}
+.dbtns .btn{cursor:pointer}
+.fitem .fr.ok{color:var(--olive)}
+.ftree{display:flex;flex-direction:column;gap:2px}
+.fitem{display:flex;align-items:center;gap:8px;width:100%;text-align:left;cursor:pointer;
+  background:none;border:0;border-left:2px solid transparent;padding:7px 10px;
+  font-family:var(--mono);font-size:11.5px;color:var(--muted);border-radius:0 4px 4px 0}
+.fitem:hover{color:var(--ink);background:var(--surface2)}
+.fitem.on{color:var(--ink);background:var(--surface2);border-left-color:var(--accent-fill)}
+.fitem .fn{flex:1;overflow-wrap:anywhere}
+.fitem .fr{font-size:9px;letter-spacing:.08em;text-transform:uppercase}
+.fitem .fr.must{color:var(--brick)}
+.fitem .fr.opt{color:var(--faint)}
+.estep{display:grid;grid-template-columns:30px 1fr;gap:12px;padding:14px 15px;
+  background:var(--surface);border:1px solid var(--rule);border-radius:8px;margin-bottom:9px}
+.enum{width:24px;height:24px;border-radius:50%;background:var(--accent-fill);color:#fff;
+  display:grid;place-items:center;font-size:12px;font-weight:600;margin-top:1px}
+.eh{font-size:14.5px;font-weight:600;letter-spacing:-.01em;margin-bottom:4px}
+.ep{margin:0;font-size:13.5px;color:var(--muted);line-height:1.65;max-width:56ch}
+.ewho{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--faint);margin-top:7px}
+.vizbox{border:1px solid var(--rule);background:var(--surface2);border-radius:8px;padding:13px}
+.vizcap{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--faint);margin-bottom:11px;line-height:1.5}
+.vl{font-family:var(--mono);font-size:10px;fill:var(--muted)}
+.vn{font-family:var(--mono);font-size:10px;fill:var(--faint)}
+.vt{font-family:var(--mono);font-size:10px;fill:var(--ink)}
+.faildesc{font-size:13px;border-left:2px solid var(--brick);padding-left:13px;margin-top:12px}
+.faildesc b{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--brick);font-weight:500;margin-bottom:3px}
+@media (max-width:1080px){.archgrid{grid-template-columns:1fr}}
+.mmd{min-height:220px;display:flex;justify-content:center;font-family:var(--mono);
+  font-size:11px;color:var(--faint)}
+.mmd svg{max-width:100%;height:auto}
+.srow.dimmed{opacity:.34}
+.srow.dimmed::before{background:var(--rule)}
+#archdiag g.node.lit rect,#archdiag g.node.lit path,#archdiag g.node.lit polygon,
+#archdiag g.node.lit circle{stroke:var(--accent)!important;stroke-width:2.5px!important}
+#archdiag g.node.lit .label,#archdiag g.node.lit foreignObject div{color:var(--accent)!important}
+svg text{font-family:var(--mono)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <span class="brand">Atlas <em>platform</em></span>
+    <span class="chip" id="topstate">ready</span>
+    <nav class="menu" id="menu">
+      <button class="mitem" data-v="chat" type="button">Chat</button>
+      <button class="mitem" data-v="skills" type="button">Skills</button>
+      <button class="mitem" data-v="runs" type="button">Runs</button>
+      <button class="mitem" data-v="storage" type="button">Storage</button>
+      <button class="mitem" data-v="arch" type="button">Architecture</button>
+    </nav>
+    <span class="sp"></span>
+    <div class="themes" id="themes">
+      <button data-t="beige" type="button" aria-pressed="true">Beige</button>
+      <button data-t="claude" type="button" aria-pressed="false">Claude</button>
+      <button data-t="slate" type="button" aria-pressed="false">Slate</button>
+      <button data-t="dark" type="button" aria-pressed="false">Dark</button>
+    </div>
+    <span class="chip">akash.k</span>
+  </header>
+
+
+  <main class="view" id="view"></main>
+</div>
+
+<script>
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const S=(ph,de,tm,warn)=>({t:"step",ph,de,tm,warn});
+const B=(k,h)=>({t:"block",k,h});
+
+/* ================== chat demos ================== */
+const CMDS=[
+ {n:"/api-executor",  id:"vendor-pricing-to-lake@1.0.0", kd:"executable",
+  d:"Pull from a vendor API for a date range and land it as parquet in S3"},
+ {n:"/read-doc",      id:"platform-doc-reader@2.3.0",    kd:"hybrid",
+  d:"Read platform documentation and answer with anchored citations"},
+ {n:"/read-code",     id:"repo-symbol-reader@1.6.2",     kd:"executable",
+  d:"Index the platform repo and explain how something is implemented"}
+];
+
+const DEMOS={
+"/api-executor":{
+ ask:"Backfill vendor pricing for July and tell me if anything looks off.",
+ ev:[
+  B("plan",`<span class="kind">plan</span><ul class="plan-l">
+    <li>Pull each day of July from the vendor pricing API</li>
+    <li>Land it partitioned in the S3 landing bucket</li>
+    <li>Compare daily record counts for anomalies</li></ul>`),
+  B("skill",`<span class="kind">skill.run</span>
+    <div class="runhead"><span class="id">vendor-pricing-to-lake@1.0.0</span>
+    <span class="st">executable · lambda</span></div><div class="strace" data-trace></div>`),
+  S("router","matched 0.94 · top-k of 1,240 candidates","12ms"),
+  S("registry","manifest v1.0.0 · signature verified","31ms"),
+  S("bundle","sha256:b204ee7a… · EFS cache hit","8ms"),
+  S("broker","STS · s3:PutObject landing/turn-8841/* · ttl 900s","88ms"),
+  S("sandbox","lambda cold start · python-3.12-datasci","310ms"),
+  S("exec","scripts/pull.py ← stdin 142 B",""),
+  S("egress","GET /vendor/pricing dt=2026-07-01 via gateway","1.2s"),
+  S("egress","30 further calls, all inside the allowlist","28.4s"),
+  S("write","31 parquet parts → s3://landing/vendor-pricing/","9.1s"),
+  S("stdout","412 B · valid against schemas/out.json","2ms"),
+  S("return","tool_result → agent loop",""),
+  B("prose",`<span class="kind">prose</span>
+    <p>All 31 days landed — 52.4 M records, 4.2 GB of parquet. Thirty of those days sit within 4% of each other. The 14th does not.</p>`),
+  B("table",`<span class="kind">table</span><table class="tbl">
+    <thead><tr><th>Date</th><th class="n">Records</th><th class="n">Bytes</th><th class="n">Δ vs median</th></tr></thead>
+    <tbody>
+      <tr><td class="m">2026-07-12</td><td class="n">1,712,004</td><td class="n">138 MB</td><td class="n dim">+1.2%</td></tr>
+      <tr><td class="m">2026-07-13</td><td class="n">1,698,551</td><td class="n">136 MB</td><td class="n dim">+0.4%</td></tr>
+      <tr class="hot"><td class="m">2026-07-14</td><td class="n">41,882,113</td><td class="n">3.1 GB</td><td class="n">+2,376%</td></tr>
+      <tr><td class="m">2026-07-15</td><td class="n">1,704,882</td><td class="n">137 MB</td><td class="n dim">+0.8%</td></tr>
+      <tr><td class="dim">27 more days</td><td class="n dim">~45.9 M</td><td class="n dim">3.7 GB</td><td class="n dim">± 4%</td></tr>
+    </tbody></table>`),
+  B("prose",`<span class="kind">prose</span>
+    <p>The 14th returned 24× the usual volume. The vendor's own changelog places a supplier merge on that date, so this is most likely duplicated keys rather than genuine new activity.</p>
+    <p>I would not promote this partition until you confirm that upstream. Deduplicating here would hide a vendor-side bug that will recur next month.</p>`),
+  B("citation",`<span class="kind">citation · span anchored</span>
+    <div class="cite"><span class="k">[1]</span><span>s3://landing/vendor-pricing/dt=2026-07-14/part-0000.parquet · rows 1–40</span></div>
+    <div class="cite"><span class="k">[2]</span><span>vendor changelog 2026-07-14 · supplier consolidation notice</span></div>`)
+ ],
+ budget:[4.1,2.8,6.2,4.4,1.2,11.8]
+},
+
+"/read-doc":{
+ ask:"How does our credential broker decide what scope to mint?",
+ ev:[
+  B("plan",`<span class="kind">plan</span><ul class="plan-l">
+    <li>Find the broker sections in platform documentation</li>
+    <li>Rank passages describing scope derivation</li>
+    <li>Answer with anchored citations</li></ul>`),
+  B("skill",`<span class="kind">skill.run</span>
+    <div class="runhead"><span class="id">platform-doc-reader@2.3.0</span>
+    <span class="st">hybrid · lambda</span></div><div class="strace" data-trace></div>`),
+  S("router","matched 0.89 · beat s3-log-fetch at 0.51","9ms"),
+  S("registry","manifest v2.3.0 · body 3.1k tokens loaded","22ms"),
+  S("bundle","sha256:c71d0f38… · EFS cache hit","6ms"),
+  S("broker","STS · s3:GetObject docs/platform/* · read only","74ms"),
+  S("sandbox","warm pool hit · python-3.12-slim","41ms"),
+  S("fetch","14 objects from s3://atlas-docs/platform/","620ms"),
+  S("parse","markdown → 212 sections, headings preserved","180ms"),
+  S("rank","BM25 + vector over sections · kept top 6","240ms"),
+  S("stdout","6 passages, 4.1 KB · under inline cap","3ms"),
+  S("return","tool_result → agent loop",""),
+  B("prose",`<span class="kind">prose</span>
+    <p>Scope is never chosen at call time — it is derived from what the skill's manifest already declared. The broker reads <code>requires.capabilities</code>, translates each entry into an IAM statement, and passes the result to <code>AssumeRole</code> as an inline session policy.</p>
+    <p>The property that makes this safe is that a session policy <em>intersects</em> with the role's own policy rather than replacing it. Even a bug in the translation cannot grant more than the skill execution role already permits, so the role is the ceiling and the manifest only ever narrows it.</p>`),
+  B("citation",`<span class="kind">citation · span anchored</span>
+    <div class="cite"><span class="k">[1]</span><span>docs/platform/credentials.md · §2 “Deriving scope” · lines 44–71</span></div>
+    <div class="cite"><span class="k">[2]</span><span>docs/platform/credentials.md · §4 “Why intersection” · lines 118–140</span></div>
+    <div class="cite"><span class="k">[3]</span><span>docs/platform/manifest-schema.md · requires.capabilities</span></div>`),
+  B("prose",`<span class="kind">prose</span>
+    <p>One gap worth flagging: the docs describe derivation for S3 and Redshift only. Neo4j and the vendor APIs go through the gateway instead, so their scoping lives in gateway config rather than in STS — different mechanism, undocumented.</p>`)
+ ],
+ budget:[4.1,2.8,3.1,1.9,2.4,4.1]
+},
+
+"/read-code":{
+ ask:"Where do we enforce the wall-clock cap, and what happens when it trips?",
+ ev:[
+  B("plan",`<span class="kind">plan</span><ul class="plan-l">
+    <li>Index the platform repo and locate the cap</li>
+    <li>Trace what handles the kill signal</li>
+    <li>Report both the enforcement point and the path afterwards</li></ul>`),
+  B("skill",`<span class="kind">skill.run</span>
+    <div class="runhead"><span class="id">repo-symbol-reader@1.6.2</span>
+    <span class="st">executable · lambda</span></div><div class="strace" data-trace></div>`),
+  S("router","matched 0.92 · top-k of 1,240 candidates","11ms"),
+  S("registry","manifest v1.6.2 · signature verified","28ms"),
+  S("bundle","sha256:4c81f0ad… · cache miss, fetched from S3","210ms"),
+  S("broker","STS · codecommit:GitPull atlas-platform","91ms"),
+  S("sandbox","lambda cold start · python-3.12-slim","290ms"),
+  S("clone","shallow depth 1 · 1,847 files","2.1s"),
+  S("index","tree-sitter over 412 python files","3.4s"),
+  S("locate","2 definitions, 7 call sites for wall clock","120ms"),
+  S("stdout","6.2 KB · valid against out.json","4ms"),
+  S("return","tool_result → agent loop",""),
+  B("prose",`<span class="kind">prose</span>
+    <p>It is enforced twice, deliberately. The manifest value is passed to Lambda as the function timeout, so the platform kills the invocation whether or not your code cooperates. A second soft deadline inside the harness fires ten seconds earlier, which is what gives you a usable error instead of a bare SIGKILL.</p>`),
+  B("code",`<span class="kind">code · sandbox/harness.py:88</span><pre class="code"><span class="c3"># hard ceiling comes from the manifest, enforced by lambda itself</span>
+<span class="c1">timeout</span> = manifest.requires.capabilities.wall      <span class="c3"># 120s</span>
+<span class="c1">soft</span>    = max(<span class="c2">5</span>, timeout - <span class="c2">10</span>)               <span class="c3"># 110s</span>
+
+signal.alarm(soft)
+<span class="c1">try</span>:
+    result = run_entrypoint(payload)
+<span class="c1">except</span> SoftDeadline:
+    <span class="c1">return</span> ToolResult(is_error=<span class="c2">True</span>, content={
+        <span class="c2">"error"</span>: <span class="c2">"wall_clock"</span>,
+        <span class="c2">"partial"</span>: spill_partial(),   <span class="c3"># what finished reaches S3</span>
+        <span class="c2">"hint"</span>: <span class="c2">"raise wall in manifest, or route to fargate"</span>,
+    })</pre>`),
+  B("prose",`<span class="kind">prose</span>
+    <p>When the soft deadline trips, partial output is still spilled to S3 and the model receives a structured error naming the cap it hit — so the agent loop can retry with a narrower date range rather than blindly repeating the same call.</p>
+    <p>If Lambda's hard timeout wins instead, none of that runs. You get exit 137 and no partial. In the last 24 hours that happened once, on <code>pricing-recon-draft</code>.</p>`),
+  B("citation",`<span class="kind">citation · span anchored</span>
+    <div class="cite"><span class="k">[1]</span><span>sandbox/harness.py · lines 84–103</span></div>
+    <div class="cite"><span class="k">[2]</span><span>infra/lambda_stack.py · line 61 · timeout=manifest.wall</span></div>`)
+ ],
+ budget:[4.1,2.8,5.4,3.2,1.8,7.6]
+}};
+
+const BUDGET_KEYS=[
+ {k:"Instructions",c:"var(--faint)"},{k:"Skill manifests",c:"var(--muted)"},
+ {k:"Skill body",c:"var(--accent)"},{k:"Tool schemas",c:"var(--olive)"},
+ {k:"History",c:"var(--rule)"},{k:"Retrieved data",c:"var(--brick)"}];
+
+/* ================== registry / runs / storage data ================== */
+const SKILLS=[
+ {id:"vendor-pricing-to-lake",kind:"executable",trust:"org-verified",ver:"1.0.0",req:["vendor.pricing.read"],runs:88,p95:"42s",st:"active",desc:"Pull records from the vendor pricing API for a date range and land them as partitioned parquet.",img:"python-3.12-datasci",entry:"scripts/pull.py",sha:"b204ee7a",size:"96 KB"},
+ {id:"platform-doc-reader",kind:"hybrid",trust:"org-verified",ver:"2.3.0",req:["s3.read"],runs:341,p95:"1.4s",st:"active",desc:"Read platform documentation from S3, rank passages and answer with anchored citations.",img:"python-3.12-slim",entry:"scripts/read.py",sha:"c71d0f38",size:"64 KB"},
+ {id:"repo-symbol-reader",kind:"executable",trust:"org-verified",ver:"1.6.2",req:["codecommit.read"],runs:57,p95:"6.9s",st:"active",desc:"Index the platform repo with tree-sitter and locate definitions, call sites and enclosing tests.",img:"python-3.12-slim",entry:"scripts/index.py",sha:"4c81f0ad",size:"224 KB"},
+ {id:"spark-eventlog-triage",kind:"hybrid",trust:"org-verified",ver:"2.1.0",req:["s3.read","spark.rest"],runs:412,p95:"4.2s",st:"active",desc:"Diagnose Spark job slowness from S3 event logs. Detects partition skew, spill and straggler stages.",img:"python-3.12-datasci",entry:"scripts/triage.py",sha:"8f3a1c9e",size:"412 KB"},
+ {id:"graphon-cypher-conventions",kind:"prompt",trust:"org-verified",ver:"3.2.1",req:[],runs:1904,p95:"—",st:"active",desc:"How this org writes Cypher against the GRAPHON schema: naming, index-friendly shapes, patterns to avoid.",img:"—",entry:"—",sha:"a90c4417",size:"18 KB"},
+ {id:"s3-log-fetch",kind:"executable",trust:"system",ver:"1.4.0",req:["s3.read"],runs:2210,p95:"0.9s",st:"active",desc:"Fetch and decompress event-log objects from S3 by application id, returning a local path.",img:"python-3.12-slim",entry:"scripts/fetch.py",sha:"1e88ab04",size:"41 KB"},
+ {id:"fee-anomaly-scan",kind:"executable",trust:"org-verified",ver:"1.1.0",req:["redshift.read"],runs:34,p95:"18s",st:"active",desc:"Scan fee postings for outliers against a rolling 90-day baseline and return ranked exceptions.",img:"python-3.12-datasci",entry:"scripts/scan.py",sha:"9d0b7e55",size:"73 KB"},
+ {id:"incident-postmortem-format",kind:"prompt",trust:"org-verified",ver:"2.0.0",req:[],runs:77,p95:"—",st:"active",desc:"The house format for incident postmortems: timeline, contributing factors, no blame language.",img:"—",entry:"—",sha:"6b1449da",size:"11 KB"},
+ {id:"spark-skew-explain",kind:"prompt",trust:"user",ver:"0.3.0",req:[],runs:12,p95:"—",st:"deprecated",desc:"Explains partition skew in Spark jobs and suggests salting strategies.",img:"—",entry:"—",sha:"77c9a0b2",size:"9 KB"},
+ {id:"pricing-recon-draft",kind:"executable",trust:"user",ver:"0.1.0",req:[],runs:0,p95:"—",st:"pending",desc:"Reconcile vendor pricing against internal marks and flag breaks above a threshold.",img:"python-3.12-slim",entry:"scripts/recon.py",sha:"—",size:"64 KB"}
+];
+const RUNS=[
+ {t:"09:41:12",id:"vendor-pricing-to-lake",img:"datasci",cold:1,ms:41900,cpu:71,mem:"1.6G",eg:31,out:"412 B",st:"ok"},
+ {t:"09:40:58",id:"platform-doc-reader",img:"slim",cold:0,ms:1380,cpu:14,mem:"260M",eg:1,out:"4.1 KB",st:"ok"},
+ {t:"09:38:04",id:"repo-symbol-reader",img:"slim",cold:1,ms:6920,cpu:63,mem:"1.1G",eg:1,out:"6.2 KB",st:"ok"},
+ {t:"09:36:22",id:"spark-eventlog-triage",img:"datasci",cold:0,ms:4210,cpu:34,mem:"0.9G",eg:3,out:"412 B",st:"ok"},
+ {t:"09:33:47",id:"pricing-recon-draft",img:"slim",cold:1,ms:120000,cpu:98,mem:"1.9G",eg:0,out:"—",st:"timeout"},
+ {t:"09:31:10",id:"fee-anomaly-scan",img:"datasci",cold:0,ms:17600,cpu:44,mem:"1.2G",eg:1,out:"18 KB",st:"ok"},
+ {t:"09:28:55",id:"s3-log-fetch",img:"slim",cold:0,ms:890,cpu:11,mem:"180M",eg:1,out:"2.1 KB",st:"ok"},
+ {t:"09:24:31",id:"pricing-recon-draft",img:"slim",cold:0,ms:640,cpu:8,mem:"140M",eg:1,out:"—",st:"denied"},
+ {t:"09:12:44",id:"repo-symbol-reader",img:"slim",cold:0,ms:9010,cpu:55,mem:"1.1G",eg:1,out:"—",st:"contract"}
+];
+const RUNDETAIL={
+ ok:{v:[["exit code","0","ok"],["stdout","valid against out.json","ok"],["egress","gateway only, in policy","ok"],["spill","large results → s3://landing/…",""]],msg:"Completed inside every declared limit."},
+ timeout:{v:[["exit code","137 · SIGKILL","bad"],["wall clock","120.0s of 120s cap","bad"],["stdout","empty","bad"],["stderr tail","reading partition 41 of 203…",""]],msg:"Lambda's hard timeout won, so the soft deadline never fired and there is no partial output. Either raise the cap and route this skill to Fargate, or narrow its input."},
+ denied:{v:[["exit code","1","bad"],["sts scope","s3:PutObject landing/turn-8839/*",""],["attempted","s3://curated/marks/2026-07-31/","bad"],["egress","blocked before leaving the VPC","ok"]],msg:"The skill tried to write outside its session policy. The broker never minted that permission, so it failed closed rather than silently succeeding."},
+ contract:{v:[["exit code","0",""],["stdout","1.2 MB, not valid JSON","bad"],["schema","expected object, got text","bad"],["returned","contract_violation to model",""]],msg:"Exit code zero but the output contract was broken — almost always a stray print() reaching stdout instead of stderr."}
+};
+const TOOLREG=[
+ {id:"s3.read",kind:"aws",owner:"platform",p95:"120ms",calls:9840,
+  iam:["s3:GetObject","s3:ListBucket"],inp:'{ bucket: string, key: string, range?: string }',
+  d:"Read an object from an allowlisted bucket. Range reads supported for large files."},
+ {id:"s3.write",kind:"aws",owner:"platform",p95:"180ms",calls:2210,
+  iam:["s3:PutObject"],inp:'{ key: string, body: bytes, content_type?: string }',
+  d:"Write below the turn prefix only. The broker never mints a scope outside landing/."},
+ {id:"spark.rest",kind:"http",owner:"data-platform",p95:"340ms",calls:1180,
+  iam:["-"],inp:'{ app_id: string, endpoint: enum }',
+  d:"Query the Spark REST API for application, stage and executor metrics. v1 is deprecated."},
+ {id:"neo4j.read",kind:"db",owner:"graphon",p95:"92ms",calls:640,
+  iam:["-"],inp:'{ cypher: string, params?: object, timeout_ms?: int }',
+  d:"Read-only Cypher against GRAPHON. Writes are rejected at the gateway, not in the driver."},
+ {id:"redshift.read",kind:"db",owner:"data-platform",p95:"2.4s",calls:88,
+  iam:["redshift-data:ExecuteStatement"],inp:'{ sql: string, max_rows?: int }',
+  d:"Read-only SQL against promoted tables. Results above 5k rows spill to S3 automatically."},
+ {id:"codecommit.read",kind:"aws",owner:"platform",p95:"1.9s",calls:57,
+  iam:["codecommit:GitPull"],inp:'{ repo: string, ref?: string, depth?: int }',
+  d:"Shallow clone of an allowlisted repository into the turn workspace."},
+ {id:"vendor.pricing.read",kind:"http",owner:"pricing-ops",p95:"1.2s",calls:2730,
+  iam:["-"],inp:'{ date: string, page?: int }',
+  d:"Paged vendor pricing feed. Rate limited to 20 requests per second at the gateway."},
+ {id:"gateway.http",kind:"http",owner:"platform",p95:"400ms",calls:410,
+  iam:["-"],inp:'{ url: string, method: enum, body?: object }',
+  d:"Generic egress for allowlisted hosts. Every call is logged with the calling skill and turn."}
+];
+
+const FILESPEC=[
+ {f:"manifest.yaml",   req:"always",     derived:true,
+  why:"Identity, trust tier, dependencies and limits. Generated from the form."},
+ {f:"SKILL.md",        req:"always",
+  why:"The body. For a prompt skill this is the entire payload; for an executable one it tells the model when to reach for the script."},
+ {f:"scripts/detect.py",req:"executable",
+  why:"The entrypoint named in the manifest. Reads JSON on stdin, writes JSON to stdout."},
+ {f:"schemas/in.json", req:"executable",
+  why:"Becomes the tool input schema the model sees. Invalid input is rejected before the sandbox starts."},
+ {f:"schemas/out.json",req:"executable",
+  why:"Validated against stdout. A mismatch returns a contract violation instead of malformed data."},
+ {f:"examples/01-clean-day.json",req:"executable",
+  why:"Smoke tests run these at production limits. At least one is required to publish."},
+ {f:"assets/thresholds.csv",req:"optional",
+  why:"Reference data shipped inside the bundle. Loaded from /skill at runtime, never fetched."}
+];
+
+const DEFAULTS={
+"SKILL.md":`# Pricing break detection
+
+Use when asked to compare vendor pricing against internal marks for a
+date, and surface breaks above a basis-point threshold.
+
+## When to reach for this
+- "any pricing breaks yesterday?"
+- "reconcile vendor marks for 2026-07-30"
+
+## What comes back
+A ranked list of breaks with basis-point deltas. Anything over 20 rows
+spills to S3 and returns a reference instead of the rows.`,
+
+"scripts/detect.py":`import json, os, sys
+import pandas as pd
+
+req    = json.load(sys.stdin)          # already valid per schemas/in.json
+prefix = os.environ["OUTPUT_PREFIX"]   # s3://landing/<tenant>/<turn_id>/
+gw     = os.environ["GATEWAY"]         # the only reachable host
+
+vendor   = fetch(gw, "vendor/marks",   req["date"])
+internal = fetch(gw, "internal/marks", req["date"])
+
+df = vendor.merge(internal, on="instrument_id", suffixes=("_v", "_i"))
+df["bps"] = (df.px_v - df.px_i).abs() / df.px_i * 10_000
+breaks = df[df.bps >= req.get("threshold_bps", 5)]
+
+artifact = None
+if len(breaks) > 20:                   # keep the context window small
+    artifact = prefix + "breaks.parquet"
+    breaks.to_parquet(artifact)
+
+# stdout is the return value
+json.dump({
+    "date":     req["date"],
+    "compared": int(len(df)),
+    "breaks":   int(len(breaks)),
+    "top":      breaks.nlargest(20, "bps").to_dict("records"),
+    "artifact": artifact,
+}, sys.stdout)`,
+
+"schemas/in.json":`{
+  "type": "object",
+  "required": ["date"],
+  "additionalProperties": false,
+  "properties": {
+    "date":          { "type": "string", "format": "date" },
+    "threshold_bps": { "type": "number", "minimum": 0, "default": 5 }
+  }
+}`,
+
+"schemas/out.json":`{
+  "type": "object",
+  "required": ["date", "compared", "breaks"],
+  "properties": {
+    "date":     { "type": "string" },
+    "compared": { "type": "integer" },
+    "breaks":   { "type": "integer" },
+    "top":      { "type": "array", "maxItems": 20 },
+    "artifact": { "type": ["string", "null"] }
+  }
+}`,
+
+"examples/01-clean-day.json":`{
+  "name":   "a day with no breaks",
+  "input":  { "date": "2026-07-30", "threshold_bps": 5 },
+  "expect": { "breaks": 0 }
+}`,
+
+"assets/thresholds.csv":`asset_class,threshold_bps
+govt,2
+credit,5
+equity,8
+fx,3`
+};
+
+const TOOLS=["s3.read","s3.write","spark.rest","neo4j.read","redshift.read","codecommit.read","gateway.http"];
+const CAPS=["net:egress:gateway","aws:s3:write:landing/*","aws:s3:read:eventlogs/*","cpu:2","mem:2Gi","wall:120s"];
+
+const ARCH=[
+ {id:"app",t:"Application · ECS Fargate",d:"Chat API behind an ALB, the orchestrator that owns the agent loop and context assembler, and the router. Stateless — every turn's state lives below."},
+ {id:"state",t:"State",d:"Aurora Postgres holds manifests, versions and pgvector embeddings. DynamoDB holds sessions with a TTL. S3 holds bundles, content-addressed by hash."},
+ {id:"exec",t:"Execution",d:"One Lambda per base image, not one per skill. STS mints the session policy from declared capabilities. EFS caches bundles warm and carries the per-turn workspace."},
+ {id:"data",t:"Data landing",d:"Skill output lands as partitioned parquet in S3, registered with Glue as Iceberg. Redshift only when a dashboard genuinely needs sub-second aggregates."}
+];
+const ARCH_MMD=`flowchart TD
+  subgraph APP["Application — ECS Fargate"]
+    direction LR
+    API["Chat API"] --> ORCH["Orchestrator"] --> ROUTER["Router"]
+  end
+  subgraph STATE["State"]
+    direction LR
+    PG[("Aurora + pgvector")]
+    DDB[("DynamoDB sessions")]
+    S3B[("S3 bundles")]
+  end
+  subgraph EXEC["Execution"]
+    direction LR
+    LMB["Lambda per image"]
+    STS["STS AssumeRole"]
+    EFS[("EFS cache")]
+  end
+  subgraph DATA["Data landing"]
+    direction LR
+    RAW[("S3 parquet")] --> ICE["Glue + Iceberg"] --> RS[("Redshift")]
+  end
+  ROUTER --> PG
+  ORCH --> DDB
+  ORCH --> LMB
+  S3B --> LMB
+  LMB --> STS
+  LMB --> EFS
+  LMB --> RAW`;
+
+const ARCH_LAYERS=[
+ {t:"Application — ECS Fargate",n:[["API","Chat API"],["ORCH","Orchestrator"],["ROUTER","Router"]]},
+ {t:"State",n:[["PG","Aurora + pgvector"],["DDB","DynamoDB sessions"],["S3B","S3 bundles"]]},
+ {t:"Execution",n:[["LMB","Lambda per image"],["STS","STS AssumeRole"],["EFS","EFS cache"]]},
+ {t:"Data landing",n:[["RAW","S3 parquet"],["ICE","Glue + Iceberg"],["RS","Redshift"]]}
+];
+function archSvg(lit){
+  const ys=[10,104,198,292], W=560, H=380;
+  let g=`<defs><marker id="am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+    orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="var(--faint)" stroke-width="1.4"
+    stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`;
+  ARCH_LAYERS.forEach((L,i)=>{
+    const y=ys[i];
+    g+=`<rect x="10" y="${y}" width="540" height="76" rx="10" fill="var(--surface2)"
+        stroke="var(--rule)" stroke-width="1"/>
+      <text x="26" y="${y+20}" font-size="9.5" letter-spacing="1.3" fill="var(--faint)">${esc(L.t.toUpperCase())}</text>`;
+    L.n.forEach(([id,label],j)=>{
+      const x=26+j*174, on=lit.has(id);
+      g+=`<g data-node="${id}">
+        <rect x="${x}" y="${y+30}" width="160" height="32" rx="6" fill="var(--surface)"
+          stroke="${on?"var(--accent-fill)":"var(--rule)"}" stroke-width="${on?2:1}"/>
+        <text x="${x+80}" y="${y+50}" font-size="11.5" text-anchor="middle"
+          fill="${on?"var(--accent)":"var(--ink)"}">${esc(label)}</text></g>`;
+    });
+    if(i<3)g+=`<line x1="280" y1="${y+76}" x2="280" y2="${ys[i+1]-2}" stroke="var(--faint)"
+      stroke-width="1" marker-end="url(#am)"/>`;
+  });
+  g+=`<path d="M550,48 Q556,48 556,54 L556,230 Q556,236 550,236" fill="none" stroke="var(--faint)"
+    stroke-width="1" marker-end="url(#am)"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img"><title>AWS deployment layers</title>${g}</svg>`;
+}
+
+const NODES={
+client:{n:"Chat client",g:"Client",
+ d:"Consumes an ordered stream of typed blocks and renders each as it lands, rather than waiting for the turn to finish.",
+ f:"Buffers the whole response before painting, so a fast answer feels slow.",
+ cap:"One turn, in arrival order",
+ viz:{type:"stack",items:[{l:"prose",t:"a"},{l:"chart · vega-lite spec",t:"b"},{l:"prose",t:"a"},{l:"diagram · semantic spec",t:"b"},{l:"citation · span anchored",t:"c"},{l:"prose",t:"a"}]}},
+
+session:{n:"Session store",g:"Orchestrator",
+ d:"Holds turn history plus the compaction ledger — a record of what was summarised away and why, so nothing disappears silently.",
+ f:"Compaction discards the correction the user made three turns ago.",
+ cap:"Turn 12 · what survives",
+ viz:{type:"stack",items:[{l:"turns 1–9 → summary",t:"c"},{l:"turn 10 · verbatim",t:"a"},{l:"turn 11 · verbatim",t:"a"},{l:"turn 12 · verbatim",t:"a"}]}},
+
+assembler:{n:"Context assembler",g:"Orchestrator",
+ d:"Divides one fixed token budget across instructions, loaded skills, tool schemas, history and retrieved data. Every other component in the system competes for space here.",
+ f:"A single oversized tool result crowds out the instructions that govern the turn.",
+ cap:"200k window · one turn",
+ viz:{type:"bars",unit:"k",items:[{l:"Instructions",v:4},{l:"Skill manifests",v:3},{l:"Loaded skill body",v:9},{l:"Tool schemas",v:6},{l:"History",v:38},{l:"Retrieved data",v:52},{l:"Headroom",v:88,muted:1}]}},
+
+loop:{n:"Agent loop",g:"Orchestrator",
+ d:"Plans the turn, issues calls, reads results and decides whether to continue, change approach or stop. Recovery lives here, not in the prompt.",
+ f:"Retries an identical failing call instead of trying a different route.",
+ cap:"Exits on answer or budget",
+ viz:{type:"cycle",items:["plan","call","read","judge"]}},
+
+emitter:{n:"Block emitter",g:"Orchestrator",
+ d:"Turns model output into typed blocks. Charts and diagrams are emitted as structured specs mid-generation, never scraped out of finished prose.",
+ f:"Emits a chart spec bound to a field that was never fetched.",
+ cap:"One stream, four block types",
+ viz:{type:"fan",from:"model output",to:["prose","chart spec","diagram spec","citation"]}},
+
+router:{n:"Router",g:"Resolution",
+ d:"Narrows thousands of skills and tools down to the handful worth loading, combining keyword match, vector similarity and explicit trigger rules. This is the single point where selection quality is decided.",
+ f:"Two skills with near-identical descriptions, so it picks between them at random forever.",
+ cap:"1,240 skills → 4 candidates",
+ viz:{type:"bars",unit:"",items:[{l:"spark-eventlog-triage",v:.91},{l:"spark-skew-explain",v:.78},{l:"s3-log-fetch",v:.64},{l:"job-timeline-chart",v:.51},{l:"— cutoff —",v:.40,muted:1},{l:"neo4j-cypher-convs",v:.22,muted:1}]}},
+
+loader:{n:"Manifest loader",g:"Resolution",
+ d:"Fetches the selected bundle, verifies its signature and resolves every tool the manifest declares a dependency on — before any of it reaches the model.",
+ f:"Loads a skill whose required tool was deprecated a release ago.",
+ cap:"Before anything executes",
+ viz:{type:"checks",items:[{l:"Signature valid",ok:1},{l:"Version pinned 2.1.0",ok:1},{l:"Tool s3.read resolves",ok:1},{l:"Tool spark.rest v1",ok:0,note:"deprecated"}]}},
+
+skills:{n:"Skills",g:"Registry",
+ d:"Prompt, executable and hybrid, all sharing one manifest schema. A prompt skill is simply one whose executable payload is empty — same envelope, different trust class.",
+ f:"An unsigned skill from an untrusted tier requests a sensitive capability.",
+ cap:"One schema, three payloads",
+ viz:{type:"stack",items:[{l:"prompt · body only",t:"a"},{l:"executable · body + scripts",t:"b"},{l:"hybrid · both",t:"c"}]}},
+
+tools:{n:"Tools",g:"Registry",
+ d:"Schemas held out of the context window until the router asks for them, so the size of your tool catalogue stops driving the cost of every turn.",
+ f:"All schemas load eagerly and the catalogue eats the budget before the user speaks.",
+ cap:"Schema cost per turn",
+ viz:{type:"bars",unit:"k",items:[{l:"All 62 loaded eagerly",v:41,alarm:1},{l:"Top 6, deferred",v:4}]}},
+
+index:{n:"Index",g:"Registry",
+ d:"Embedded descriptions for retrieval, plus the skill-to-tool dependency graph that answers what breaks if a tool is deprecated. Two descriptions sitting on top of each other is a bug you can see.",
+ f:"Stale embeddings, so a rewritten skill keeps matching its old description.",
+ cap:"Description space · one collision",
+ viz:{type:"scatter"}},
+
+bundles:{n:"Bundles",g:"Registry",
+ d:"Content-addressed folders holding the skill body, scripts, schemas and reference files. The hash is what makes a run cacheable and reproducible.",
+ f:"Mutable storage, so two runs of the same version behave differently.",
+ cap:"sha256:8f3a… · immutable",
+ viz:{type:"stack",items:[{l:"manifest.yaml",t:"a"},{l:"SKILL.md",t:"a"},{l:"scripts/triage.py",t:"b"},{l:"schemas/in.json",t:"b"},{l:"examples/",t:"c"}]}},
+
+sandbox:{n:"Sandbox",g:"Execution",
+ d:"Runs executable skills with no network by default, an egress allowlist, a read-only filesystem apart from scratch, and hard CPU, memory and wall-clock ceilings.",
+ f:"Skill code reaches something the base image happened to ship with.",
+ cap:"Per invocation · % of cap",
+ viz:{type:"bars",unit:"%",items:[{l:"CPU · 2 cores",v:70},{l:"Memory · 2 GiB",v:45},{l:"Wall clock · 120 s",v:40},{l:"Egress · allowlist",v:0,muted:1}]}},
+
+broker:{n:"Credential broker",g:"Execution",
+ d:"Mints a short-lived token scoped to exactly the capabilities the manifest declared. Skill code never holds a secret, so a compromised skill leaks intent rather than access.",
+ f:"A long-lived token in an environment variable turns any skill into an exfiltration route.",
+ cap:"Minted for this call only",
+ viz:{type:"checks",items:[{l:"scope s3:read:logs/*",ok:1},{l:"ttl 90 s",ok:1},{l:"scope neo4j:write",ok:0,note:"undeclared"},{l:"readable by skill",ok:0,note:"never"}]}},
+
+gateway:{n:"Tool gateway",g:"Execution",
+ d:"The single egress point for every external call. Audit, rate limiting and per-tenant isolation all happen in one place instead of being reimplemented per tool.",
+ f:"A side channel lets a skill call out without passing through audit.",
+ cap:"Every caller, one exit",
+ viz:{type:"fan",rev:1,from:"external API",to:["sandbox","agent loop","subagents"]}},
+
+tracestore:{n:"Trace store",g:"Execution",
+ d:"Records every turn in full. This is the input to your evaluation set and, later, to distilling new skills out of patterns that recur across sessions.",
+ f:"Sampled traces, so the rare failures you most need to see are the ones missing.",
+ cap:"Last four turns",
+ viz:{type:"stack",items:[{l:"12 calls · ok",t:"a"},{l:"3 calls · ok",t:"a"},{l:"8 calls · retried once",t:"c"},{l:"5 calls · failed",t:"b"}]}},
+
+upload:{n:"Upload",g:"Ingestion",
+ d:"A folder, a zip or a git ref. The same entry point whether a person authored the skill or a distillation job proposed it — machine-written skills get no shortcut.",
+ f:"Direct writes to the registry that skip the pipeline entirely.",
+ cap:"Three ways in, one pipeline",
+ viz:{type:"fan",rev:1,from:"ingest queue",to:["folder upload","git ref","distillation job"]}},
+
+validate:{n:"Validate",g:"Ingestion",
+ d:"Checks the manifest against the schema, runs static analysis over any scripts, and resolves declared dependencies. Also compares the author's description against what the body actually does.",
+ f:"Passes a skill whose description promises behaviour the body does not implement.",
+ cap:"Nothing has executed yet",
+ viz:{type:"checks",items:[{l:"Manifest matches schema",ok:1},{l:"No shell-out in scripts",ok:1},{l:"Declared tools exist",ok:1},{l:"Description matches body",ok:0,note:"drift"}]}},
+
+smoke:{n:"Smoke test",g:"Ingestion",
+ d:"Runs the skill against its own declared examples inside the real sandbox, under production limits. Nothing is admitted on the strength of reading it.",
+ f:"Tests run under looser limits than production, so timeouts only ever appear for users.",
+ cap:"Production limits, real sandbox",
+ viz:{type:"checks",items:[{l:"skew detected",ok:1},{l:"spill detected",ok:1},{l:"clean job ignored",ok:1},{l:"large log · 140 s",ok:0,note:"over cap"}]}},
+
+publish:{n:"Publish",g:"Ingestion",
+ d:"Embeds the description, rejects it if it collides with an existing skill, signs the bundle and bumps the version. The collision gate is what keeps the router from degrading as the library grows.",
+ f:"Collision check skipped, and the router quietly starts coin-flipping.",
+ cap:"Similarity to existing skills",
+ viz:{type:"bars",unit:"",items:[{l:"spark-skew-explain",v:.88,alarm:1},{l:"— reject above 0.85 —",v:.85,muted:1},{l:"cortex-stage-timeline",v:.61},{l:"s3-log-fetch",v:.44}]}}
+};
+
+const EXPLAIN=[
+ {p:"You ask a question", t:"Turn arrives, history compacted",
+  who:"Chat client · Session store",
+  pd:"You type a question the way you'd message a colleague. The assistant also looks back over what you've already discussed, so you never have to repeat yourself.",
+  td:"The client opens a turn. The session store returns compacted history and the assembler allocates a fixed token budget across instructions, history and retrieved data."},
+ {p:"It works out who can help", t:"Router retrieves top-k of 1,240",
+  who:"Router · Index",
+  pd:"The assistant keeps a directory of about 1,240 specialist helpers — one reads documents, one queries databases, one pulls data from other systems. It reads your question and picks the two or three that look relevant, rather than consulting all 1,240 every time.",
+  td:"Hybrid retrieval — keyword match, vector similarity and explicit triggers — narrows the library to a handful of candidates. Only those manifests enter the context window."},
+ {p:"It checks the helper is genuine", t:"Manifest signature verified",
+  who:"Manifest loader · Bundles",
+  pd:"Before using a helper it checks nothing has been tampered with, the way a receptionist checks an ID badge. A helper that fails the check simply doesn't get used.",
+  td:"The bundle is fetched by content hash, its signature verified against the registry key, and every tool it declares a dependency on is resolved before anything runs."},
+ {p:"It hands over a temporary key", t:"Scoped session policy minted",
+  who:"Credential broker",
+  pd:"The helper is given a key that opens one door and stops working after fifteen minutes. It never sees the master keys, so a helper that goes wrong can only ever reach the one thing it was allowed to reach.",
+  td:"STS mints a session policy derived from the manifest's declared capabilities. It intersects with the execution role, so it can only narrow what that role already permits."},
+ {p:"The work happens in a locked room", t:"Sandboxed run under declared caps",
+  who:"Sandbox · Tool gateway",
+  pd:"The helper does its job in a sealed room with a clock on the wall and no way to phone out except through one monitored door. If it runs too long or tries a door it shouldn't, the room shuts.",
+  td:"Execution runs in a Firecracker-isolated Lambda with hard CPU, memory and wall-clock ceilings, a read-only filesystem, and egress restricted to the audited gateway."},
+ {p:"Big results stay in storage", t:"Large output spills to object storage",
+  who:"Sandbox · Data landing",
+  pd:"If the helper produces a million rows, it puts them in storage and brings back a receipt — not the pallet. The assistant reads the receipt, which keeps answers fast even when the underlying job was enormous.",
+  td:"Output above the inline cap is written to S3 as partitioned parquet; the tool result carries a summary, a row count and a reference, typically a few hundred bytes."},
+ {p:"You get an answer you can check", t:"Typed blocks stream with citations",
+  who:"Block emitter · Chat client",
+  pd:"The answer arrives in pieces — words, a chart, a table, and links back to where each fact came from — so you can verify it rather than take it on trust.",
+  td:"The emitter produces typed blocks: prose, chart specs, diagram specs and span-anchored citations, rendered in arrival order as the turn streams."}
+];
+function explainSvg(plain){
+  const n=EXPLAIN.length, bh=46, gap=26, H=10+n*bh+(n-1)*gap+10;
+  let g=`<defs><marker id="em" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+    orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="var(--faint)" stroke-width="1.4"
+    stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`;
+  EXPLAIN.forEach((e,i)=>{
+    const y=10+i*(bh+gap);
+    g+=`<rect x="70" y="${y}" width="380" height="${bh}" rx="10" fill="var(--surface)"
+        stroke="var(--rule)" stroke-width="1"/>
+      <circle cx="98" cy="${y+bh/2}" r="13" fill="var(--accent-fill)"/>
+      <text x="98" y="${y+bh/2+1}" font-size="12" font-weight="600" text-anchor="middle"
+        dominant-baseline="central" fill="#fff">${i+1}</text>
+      <text x="122" y="${y+bh/2+1}" font-size="13.5" dominant-baseline="central"
+        fill="var(--ink)" font-family="var(--sans)">${esc(plain?e.p:e.t)}</text>`;
+    if(i<n-1)g+=`<line x1="260" y1="${y+bh}" x2="260" y2="${y+bh+gap-2}" stroke="var(--faint)"
+      stroke-width="1" marker-end="url(#em)"/>`;
+  });
+  return `<svg viewBox="0 0 520 ${H}" width="100%" role="img"><title>How a question becomes an answer</title>${g}</svg>`;
+}
+
+const CGROUPS=[
+ {t:"Client",n:["client"]},
+ {t:"Orchestrator",n:["session","assembler","loop","emitter"]},
+ {t:"Resolution",n:["router","loader"]},
+ {t:"Registry",n:["skills","tools","index","bundles"]},
+ {t:"Execution",n:["sandbox","broker","gateway","tracestore"]},
+ {t:"Ingestion — offline",n:["upload","validate","smoke","publish"],lane:"write"}
+];
+const SUBS={client:"renders typed blocks",session:"history, compaction",assembler:"token budget",
+ loop:"plan, act, recover",emitter:"prose, chart, diagram",router:"hybrid retrieval, top-k",
+ loader:"verify, resolve deps",skills:"prompt, exec, hybrid",tools:"schemas, deferred",
+ index:"embeddings, dep graph",bundles:"content-addressed",sandbox:"isolated, capped",
+ broker:"scoped, short-lived",gateway:"audit, rate limit",tracestore:"evals, distillation",
+ upload:"folder, zip or git ref",validate:"schema, static scan",smoke:"run its own examples",
+ publish:"collision check, sign"};
+
+const FLOWS={
+ cold:{name:"Cold turn",note:"no skill loads",steps:[
+  {id:"client",    ph:"arrive",  d:"Turn arrives from the client",           t:"2ms"},
+  {id:"session",   ph:"session", d:"Compacted history returned",             t:"9ms"},
+  {id:"assembler", ph:"budget",  d:"Token budget opened for the turn",       t:"4ms"},
+  {id:"router",    ph:"route",   d:"Hybrid search over 1,240 descriptions",  t:"12ms"},
+  {id:"index",     ph:"index",   d:"Top candidates returned",                t:"31ms"},
+  {id:"tools",     ph:"schemas", d:"Only those tool schemas load",           t:"6ms"},
+  {id:"loop",      ph:"plan",    d:"Agent loop plans and calls one",         t:"—"},
+  {id:"gateway",   ph:"egress",  d:"Gateway executes it under audit",        t:"880ms"},
+  {id:"tracestore",ph:"trace",   d:"Call recorded for evals",                t:"3ms"},
+  {id:"emitter",   ph:"emit",    d:"Typed blocks stream out",                t:"—"},
+  {id:"client",    ph:"render",  d:"Client renders them in order",           t:"—"}]},
+ skill:{name:"Skill run",note:"executable, with credentials",steps:[
+  {id:"client",    ph:"arrive",  d:"Turn arrives from the client",           t:"2ms"},
+  {id:"assembler", ph:"budget",  d:"Token budget opened for the turn",       t:"4ms"},
+  {id:"router",    ph:"route",   d:"Router matches a skill by description",  t:"12ms"},
+  {id:"skills",    ph:"manifest",d:"Manifest returned from the registry",    t:"18ms"},
+  {id:"loader",    ph:"verify",  d:"Signature verified, dependencies resolve",t:"31ms"},
+  {id:"sandbox",   ph:"sandbox", d:"Entrypoint runs under declared caps",    t:"4.2s"},
+  {id:"broker",    ph:"broker",  d:"Scoped STS token minted for this call",  t:"88ms"},
+  {id:"gateway",   ph:"egress",  d:"External call passes through audit",     t:"1.2s"},
+  {id:"loop",      ph:"return",  d:"Bounded result back to the agent loop",  t:"—"},
+  {id:"emitter",   ph:"emit",    d:"Typed blocks stream out",                t:"—"},
+  {id:"client",    ph:"render",  d:"Client renders them in order",           t:"—"}]},
+ lambda:{name:"Inside the sandbox",note:"what the Lambda handler actually does",steps:[
+  {id:"loop",      ph:"invoke",  d:"Orchestrator builds the event — hash, entrypoint, payload, limits", t:"—"},
+  {id:"broker",    ph:"creds",   d:"STS session minted, keys go into the event, not the bundle", t:"88ms"},
+  {id:"sandbox",   ph:"cold",    d:"Lambda for this base image starts, handler takes over",  t:"310ms"},
+  {id:"bundles",   ph:"cache",   d:"EFS checked for the hash; on a miss, pull and verify from S3", t:"8ms"},
+  {id:"loader",    ph:"verify",  d:"Signature checked before anything is extracted",         t:"12ms"},
+  {id:"sandbox",   ph:"mount",   d:"Bundle read-only at /skill, turn workspace at /work",    t:"4ms"},
+  {id:"sandbox",   ph:"env",     d:"Only GATEWAY, SKILL_TOKEN, OUTPUT_PREFIX and STS keys are passed", t:"—"},
+  {id:"sandbox",   ph:"alarm",   d:"Soft deadline armed ten seconds inside the hard cap",    t:"—"},
+  {id:"sandbox",   ph:"spawn",   d:"Subprocess starts, payload written to its stdin",        t:"—"},
+  {id:"gateway",   ph:"egress",  d:"Every outbound call from the skill passes through audit", t:"1.2s"},
+  {id:"sandbox",   ph:"capture", d:"stdout, stderr and exit code collected on completion",   t:"2ms"},
+  {id:"loader",    ph:"validate",d:"stdout parsed and checked against schemas/out.json",     t:"3ms"},
+  {id:"sandbox",   ph:"bound",   d:"Over the inline cap, spill to S3 and return a reference", t:"9ms"},
+  {id:"tracestore",ph:"record",  d:"Whole envelope written for evals and distillation",      t:"5ms"},
+  {id:"loop",      ph:"return",  d:"Bounded tool_result handed back to the agent loop",      t:"—"}]},
+ publish:{name:"Publish a skill",note:"offline, never inside a turn",steps:[
+  {id:"upload",    ph:"upload",  d:"Folder or git ref enters the pipeline",  t:"—"},
+  {id:"validate",  ph:"validate",d:"Manifest schema and static analysis",    t:"0.9s"},
+  {id:"smoke",     ph:"smoke",   d:"Examples run against the real sandbox",  t:"38s"},
+  {id:"sandbox",   ph:"exec",    d:"Executed at production limits",          t:"—"},
+  {id:"publish",   ph:"collide", d:"Description checked against the index",  t:"0.2s"},
+  {id:"bundles",   ph:"store",   d:"Bundle stored content-addressed",        t:"0.3s"},
+  {id:"index",     ph:"embed",   d:"Description embedded for retrieval",     t:"0.1s"}]}
+};
+
+/* ---------- mini visualisations ---------- */
+const W=320, tone=t=>t==="b"?"var(--olive)":t==="c"?"var(--brick)":"var(--accent-fill)";
+const wrapSvg=(h,i)=>`<svg viewBox="0 0 ${W} ${h}" width="100%" height="${h}" role="img">${i}</svg>`;
+
+function vBars(v){
+  const rh=25, h=v.items.length*rh+4, max=Math.max(...v.items.map(r=>r.v))||1;
+  let s="";
+  v.items.forEach((r,i)=>{
+    const y=i*rh+4, w=Math.max(1,(r.v/max)*150);
+    const c=r.muted?"var(--rule)":r.alarm?"var(--brick)":"var(--accent-fill)";
+    s+=`<text class="vl" x="0" y="${y+12}">${esc(r.l)}</text>`
+     + `<rect x="140" y="${y+4}" width="150" height="10" fill="var(--rule-soft)"/>`
+     + `<rect x="140" y="${y+4}" width="${w.toFixed(1)}" height="10" fill="${c}"/>`
+     + `<text class="vn" x="${W}" y="${y+12}" text-anchor="end">${r.v}${esc(v.unit||"")}</text>`;
+  });
+  return wrapSvg(h,s);
+}
+function vChecks(v){
+  const rh=26, h=v.items.length*rh+4;
+  let s="";
+  v.items.forEach((r,i)=>{
+    const y=i*rh+4, c=r.ok?"var(--olive)":"var(--brick)";
+    s+=r.ok
+      ? `<path d="M1 ${y+8}l3.4 3.6L11 ${y+3}" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`
+      : `<path d="M1.5 ${y+3}l9 9M10.5 ${y+3}l-9 9" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/>`;
+    s+=`<text class="vt" x="22" y="${y+12}">${esc(r.l)}</text>`;
+    if(r.note)s+=`<text class="vn" x="${W}" y="${y+12}" text-anchor="end">${esc(r.note)}</text>`;
+    s+=`<line x1="0" y1="${y+20}" x2="${W}" y2="${y+20}" stroke="var(--rule-soft)" stroke-width="1"/>`;
+  });
+  return wrapSvg(h,s);
+}
+function vStack(v){
+  const rh=26, h=v.items.length*rh;
+  let s="";
+  v.items.forEach((r,i)=>{
+    const y=i*rh, c=tone(r.t);
+    s+=`<rect x="0" y="${y}" width="${W}" height="22" fill="var(--rule-soft)"/>`
+     + `<rect x="0" y="${y}" width="3" height="22" fill="${c}"/>`
+     + `<text class="vt" x="12" y="${y+14}">${esc(r.l)}</text>`;
+  });
+  return wrapSvg(h,s);
+}
+function vFan(v){
+  const n=v.to.length, rh=30, h=n*rh+6, my=h/2;
+  const sx=v.rev?W-104:0, tx=v.rev?0:W-124;
+  let s=`<rect x="${sx}" y="${my-13}" width="104" height="26" fill="var(--rule-soft)"/>`
+      + `<rect x="${v.rev?W-104:0}" y="${my-13}" width="3" height="26" fill="var(--accent-fill)"/>`
+      + `<text class="vt" x="${sx+12}" y="${my+1}" dominant-baseline="central">${esc(v.from)}</text>`;
+  const ax=v.rev?sx:104, bx=v.rev?124:tx;
+  v.to.forEach((t,i)=>{
+    const y=i*rh+18, m=(ax+bx)/2;
+    s+=`<path d="M${ax},${my} C${m},${my} ${m},${y} ${bx},${y}" fill="none" stroke="var(--rule)" stroke-width="1"/>`
+     + `<rect x="${tx}" y="${y-11}" width="124" height="22" fill="var(--rule-soft)"/>`
+     + `<rect x="${tx}" y="${y-11}" width="3" height="22" fill="${tone(i%2?"b":"a")}"/>`
+     + `<text class="vt" x="${tx+12}" y="${y+1}" dominant-baseline="central">${esc(t)}</text>`;
+  });
+  return wrapSvg(h,s);
+}
+function vCycle(v){
+  const bw=68, gap=16, h=64;
+  let s="";
+  v.items.forEach((t,i)=>{
+    const x=i*(bw+gap);
+    s+=`<rect x="${x}" y="4" width="${bw}" height="26" fill="var(--rule-soft)"/>`
+     + `<rect x="${x}" y="4" width="3" height="26" fill="var(--accent-fill)"/>`
+     + `<text class="vt" x="${x+bw/2+2}" y="18" text-anchor="middle" dominant-baseline="central">${esc(t)}</text>`;
+    if(i<v.items.length-1)
+      s+=`<path d="M${x+bw+3},17 L${x+bw+gap-4},17" stroke="var(--accent-fill)" stroke-width="1" marker-end="url(#va)"/>`;
+  });
+  s+=`<path d="M${(v.items.length-1)*(bw+gap)+bw/2},34 L${3*(bw+gap)+bw/2},48 L${bw/2},48 L${bw/2},34" fill="none" stroke="var(--rule)" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#va)"/>`
+   + `<text class="vn" x="${W/2}" y="60" text-anchor="middle">unless answered or out of budget</text>`;
+  return wrapSvg(h,`<defs><marker id="va" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1L6 4L1 7" fill="none" stroke="context-stroke" stroke-width="1.4" stroke-linecap="round"/></marker></defs>`+s);
+}
+function vScatter(){
+  const h=132, pts=[[42,30],[96,86],[168,44],[210,100],[264,36],[132,112],[74,64],[238,74],[186,74],[190,70]];
+  let s=`<rect x="0" y="0" width="${W}" height="${h}" fill="var(--rule-soft)"/>`;
+  pts.forEach((p,i)=>{
+    const hit=i>=8;
+    s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${hit?4:3}" fill="${hit?"var(--brick)":"var(--accent-fill)"}" opacity="${hit?1:.55}"/>`;
+  });
+  s+=`<circle cx="188" cy="72" r="13" fill="none" stroke="var(--brick)" stroke-width="1" stroke-dasharray="3 3"/>`
+   + `<text class="vn" x="${W-6}" y="${h-8}" text-anchor="end">cos 0.88 — reject</text>`;
+  return wrapSvg(h,s);
+}
+const RENDER={bars:vBars,checks:vChecks,stack:vStack,fan:vFan,cycle:vCycle,scatter:vScatter};
+
+
+const VREND={bars:vBars,checks:vChecks,stack:vStack,fan:vFan,cycle:vCycle,scatter:vScatter};
+
+/* ================== state ================== */
+const state={view:"chat",sub:"registry",theme:"beige",archTab:"explain",plain:true,tool:null,file:null,files:{},archNode:null,fcur:-1,fplaying:false,ftimer:null,cmd:null,cursor:-1,playing:false,timer:null,
+ slash:false,slashSel:0,input:"",
+ filter:"all",q:"",sel:null,run:null,mode:"upload",pipe:"none",pipeStep:0,fixed:false,
+ archSel:"exec",flow:"skill",
+ form:{id:"pricing-break-detect",ver:"0.1.0",kind:"executable",trust:"user",
+  desc:"Compare vendor pricing against internal marks for a date and return breaks above a basis-point threshold.",
+  tools:["s3.read"],caps:["net:egress:gateway","aws:s3:write:landing/*","cpu:1","mem:1Gi"],
+  img:"python-3.12-slim",entry:"scripts/detect.py"}};
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const viewEl=document.getElementById("view"), menuEl=document.getElementById("menu");
+
+/* ================== chat view ================== */
+function chatView(){
+  const d=state.cmd&&DEMOS[state.cmd];
+  const ev=d?d.ev:[];
+  let body="";
+  if(d){
+    body=`<div class="ask"><div class="who">You</div><p>${esc(d.ask)}</p></div>`;
+    let html="", trace=[];
+    ev.slice(0,state.cursor+1).forEach(e=>{
+      if(e.t==="block"){
+        if(trace.length){html=html.replace("<!--T-->",trace.join(""));trace=[];}
+        html+=`<article class="block" data-k="${e.k}">${e.h.replace('<div class="strace" data-trace></div>','<div class="strace"><!--T--></div>')}</article>`;
+      }else{
+        trace.push(`<div class="srow${e.warn?" warn":""}"><span class="ph">${esc(e.ph)}</span>
+          <span class="de">${esc(e.de)}</span><span class="tm">${esc(e.tm||"")}</span></div>`);
+      }
+    });
+    if(trace.length)html=html.replace("<!--T-->",trace.join(""));
+    body+=html.replace("<!--T-->","");
+  }
+  const list=CMDS.filter(c=>c.n.includes(state.input.slice(1).toLowerCase()));
+  return `<div class="chatcol ${d?"live":"idle"}">
+    <div class="pad-t"></div>
+    <div class="thread" id="thread"><div class="inner">${body}</div></div>
+    <div class="cwrap">
+      <svg class="hero-mark" viewBox="0 0 24 24" aria-hidden="true">
+        <g stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+          <path d="M12 3.4v17.2M4.55 7.7l14.9 8.6M4.55 16.3l14.9-8.6"/></g></svg>
+      <h2 class="hero-h">What are we working on?</h2>
+      ${d?ctxStrip(d):""}
+      <div class="composer-shell">
+        <div class="slash" id="slash" ${state.slash?"":"hidden"}>
+          ${list.map((c,i)=>`<div class="sitem" data-pick="${c.n}" aria-selected="${i===state.slashSel}">
+            <span class="n">${c.n}</span><span class="kd">${c.kd}</span><span class="d">${esc(c.d)}</span></div>`).join("")}
+          <div class="sitem off"><span class="n">1,237 more</span><span class="kd">not mocked</span>
+            <span class="d">Every registered skill is callable this way</span></div>
+        </div>
+        <div class="composer">
+          <textarea id="ci" rows="1" placeholder="How can I help you today?"
+            autocomplete="off">${esc(state.input)}</textarea>
+          <div class="ctools">
+            <button class="ctool" type="button" aria-label="Attach a file">
+              <svg viewBox="0 0 12 12"><path d="M5.3 1h1.4v4.3H11v1.4H6.7V11H5.3V6.7H1V5.3h4.3z"/></svg></button>
+            <button class="ctool" data-slashopen type="button"><span class="sl">/</span> skills</button>
+            ${d?`<div class="transport">
+              <button class="tb" id="prev" type="button" aria-label="Previous"><svg viewBox="0 0 12 12"><path d="M9.5 1v10L2 6z"/></svg></button>
+              <button class="tb" id="play" type="button" aria-label="Play"><svg viewBox="0 0 12 12"><path d="${state.playing?"M2 1h3v10H2zM7 1h3v10H7z":"M2.5 1v10L10 6z"}"/></svg></button>
+              <button class="tb" id="next" type="button" aria-label="Next"><svg viewBox="0 0 12 12"><path d="M8.4 1H10v10H8.4zM1 1v10L7.5 6z"/></svg></button>
+              <span class="tcount"><b>${state.cursor+1}</b>/${ev.length}</span></div>`:""}
+            <span class="sp"></span>
+            <button class="sendcirc" id="send" type="button" aria-label="Send"
+              ${state.input.trim()?"":"disabled"}>
+              <svg viewBox="0 0 12 12"><path d="M6 1.2l4.2 4.2-1 1L6.7 4v6.8H5.3V4L2.8 6.4l-1-1z"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="hero-help">
+        <p>Type <b>/</b> to run any of 1,240 registered skills, or just ask.
+           Nothing loads into context until the router matches something.</p>
+        <div class="cmds">${CMDS.map(c=>
+          `<button class="cmd" data-run="${c.n}" type="button">${c.n}</button>`).join("")}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function ctxStrip(d){
+  const full=d?d.budget:[4.1,2.8,0,0,1.2,0];
+  const prog=d?Math.min(1,(state.cursor+1)/d.ev.length):0;
+  const v=full.map((n,i)=>i<2||i===4?n:+(n*prog).toFixed(1));
+  const tot=v.reduce((a,b)=>a+b,0);
+  return `<div class="ctx" title="Skill body and tool schemas stay at zero until the router fires">
+    <span>context</span>
+    <div class="track">${v.map((n,i)=>
+      `<i style="background:${BUDGET_KEYS[i].c};width:${n/200*100}%"></i>`).join("")}</div>
+    <span><b>${tot.toFixed(1)}k</b> / 200k</span></div>`;
+}
+
+/* ================== other views ================== */
+const V={};
+V.chat=chatView;
+
+V.skills=()=>{
+  const c=k=>k==="all"?SKILLS.length:SKILLS.filter(s=>s.kind===k).length;
+  const item=(attr,val,label,count,on)=>`<button class="nitem" data-${attr}="${val}"
+    aria-current="${on}" type="button">${label}<span class="ct">${count}</span></button>`;
+  return `<div class="withside">
+    <aside class="side">
+      <div class="nsec">Library</div>
+      ${item("sub","registry","Registry","1,240",state.sub==="registry")}
+      ${item("sub","tools","Tools","8",state.sub==="tools")}
+      ${item("sub","create","New skill","2",state.sub==="create")}
+      ${state.sub==="tools"?`<div class="nsec">What a tool is</div>
+        <p class="note" style="padding:0 16px;margin:0">A capability the model cannot do itself. Skills declare which ones they need; the gateway enforces it.</p>`
+      :state.sub==="registry"?`<div class="nsec">Filter by kind</div>
+        ${["all","prompt","executable","hybrid"].map(k=>
+          item("kind",k,k,c(k),state.filter===k)).join("")}
+        <div class="nsec">Trust tier</div>
+        <p class="note" style="padding:0 16px;margin:0">system 1 · org-verified 7 · user 2</p>`
+      :`<div class="nsec">Route</div>
+        <p class="note" style="padding:0 16px;margin:0">Uploaded and hand-authored skills pass the same gate. Nothing skips validation.</p>`}
+    </aside>
+    ${state.sub==="registry"?registryBody():state.sub==="tools"?toolsBody():createBody()}
+  </div>`;
+};
+
+function toolsBody(){
+  const sel=state.tool&&TOOLREG.find(t=>t.id===state.tool);
+  const users=id=>SKILLS.filter(s=>s.req.includes(id));
+  return `<div class="scroll">
+  <div class="vhead"><div><h1>Tools</h1>
+    <p>Every capability a skill can declare. Schemas stay out of context until the router asks for them.</p></div></div>
+  <div class="panel"><table class="tbl"><thead><tr><th>Tool</th><th>Type</th><th>Owner</th>
+    <th>IAM actions</th><th class="n">Skills</th><th class="n">Calls 24h</th><th class="n">p95</th></tr></thead>
+    <tbody>${TOOLREG.map(t=>`<tr data-tool="${t.id}" aria-selected="${state.tool===t.id}">
+      <td class="m">${esc(t.id)}</td><td><span class="badge">${t.kind}</span></td>
+      <td class="dim">${esc(t.owner)}</td>
+      <td class="m dim">${esc(t.iam.join(", "))}</td>
+      <td class="n">${users(t.id).length}</td>
+      <td class="n">${t.calls.toLocaleString()}</td><td class="n dim">${t.p95}</td></tr>`).join("")}
+    </tbody></table></div>
+  ${sel?`<div class="panel gap"><div class="ptitle">${esc(sel.id)}</div><div class="pad two">
+    <div><p style="margin:0 0 12px;color:var(--muted)">${esc(sel.d)}</p>
+      <dl class="kv"><dt>owner</dt><dd>${esc(sel.owner)}</dd>
+        <dt>type</dt><dd>${esc(sel.kind)}</dd>
+        <dt>iam</dt><dd>${esc(sel.iam.join(", "))}</dd>
+        <dt>p95</dt><dd>${sel.p95}</dd>
+        <dt>declared by</dt><dd>${users(sel.id).length?esc(users(sel.id).map(s=>s.id).join(", ")):"no skill yet"}</dd></dl></div>
+    <div><div class="nsec" style="padding:0;margin:0 0 8px">input schema</div>
+      <pre class="code">${esc(sel.inp)}</pre>
+      <p class="note">Deprecating this tool breaks ${users(sel.id).length} skill(s). The dependency graph is what tells you before you do it.</p></div>
+  </div></div>`:`<p class="note">Select a tool to see its schema and which skills depend on it.</p>`}</div>`;
+}
+
+function registryBody(){
+  const f=state.filter,q=state.q.toLowerCase();
+  const rows=SKILLS.filter(s=>(f==="all"||s.kind===f)&&(!q||s.id.includes(q)||s.desc.toLowerCase().includes(q)));
+  const sel=state.sel&&SKILLS.find(s=>s.id===state.sel);
+  return `<div class="scroll">
+  <div class="vhead"><div><h1>Registry</h1><p>Every skill, its trust tier and what it depends on.</p></div>
+    </div>
+  <div class="stats">
+    <div class="stat"><div class="k">Skills</div><div class="v">1,240</div><div class="d">10 shown</div></div>
+    <div class="stat"><div class="k">Executable</div><div class="v">386</div><div class="d">31% of library</div></div>
+    <div class="stat"><div class="k">Prompt only</div><div class="v">781</div><div class="d">no sandbox cost</div></div>
+    <div class="stat"><div class="k">Pending</div><div class="v">2</div><div class="d">user tier</div></div>
+  </div>
+  <div class="filters"><input class="search" id="q" placeholder="Search skills…" value="${esc(state.q)}"></div>
+  <div class="panel"><table class="tbl"><thead><tr><th>Skill</th><th>Kind</th><th>Trust</th><th>Version</th>
+    <th>Requires</th><th class="n">Runs 24h</th><th class="n">p95</th><th>Status</th></tr></thead>
+    <tbody>${rows.map(s=>`<tr data-sel="${s.id}" aria-selected="${state.sel===s.id}">
+      <td class="m">${esc(s.id)}</td><td><span class="badge b-${s.kind}">${s.kind}</span></td>
+      <td><span class="badge b-${s.trust.split("-")[0]}">${s.trust}</span></td>
+      <td class="m dim">${s.ver}</td><td class="m dim">${s.req.length?esc(s.req.join(", ")):"—"}</td>
+      <td class="n">${s.runs.toLocaleString()}</td><td class="n dim">${s.p95}</td>
+      <td><span class="badge b-${s.st==="active"?"active":s.st==="pending"?"pending":""}">${s.st}</span></td></tr>`).join("")}
+    </tbody></table></div>
+  ${sel?`<div class="panel gap"><div class="ptitle">${esc(sel.id)} · manifest</div><div class="pad two">
+    <pre class="code">${manifestYaml({id:sel.id,ver:sel.ver,kind:sel.kind,trust:sel.trust,desc:sel.desc,
+      tools:sel.req,caps:sel.kind==="prompt"?[]:["net:egress:gateway","cpu:2","mem:2Gi","wall:120s"],
+      img:sel.img,entry:sel.entry})}</pre>
+    <div><dl class="kv"><dt>bundle</dt><dd>sha256:${sel.sha}…</dd><dt>size</dt><dd>${sel.size}</dd>
+      <dt>runtime</dt><dd>${esc(sel.img)}</dd><dt>entrypoint</dt><dd>${esc(sel.entry)}</dd>
+      <dt>invocations</dt><dd>${sel.runs.toLocaleString()} in 24h</dd><dt>p95</dt><dd>${sel.p95}</dd>
+      <dt>signature</dt><dd class="${sel.st==="pending"?"bad":"ok"}">${sel.st==="pending"?"unsigned · pending review":"verified"}</dd></dl>
+      <p class="note">${sel.kind==="prompt"?"Prompt skill — the body is the payload. No sandbox, no credentials.":"Executable — dispatched as a tool with a schema-validated envelope."}</p></div>
+  </div></div>`:""}</div>`;
+};
+
+function createBody(){ return `<div class="scroll">
+  <div class="vhead"><div><h1>New skill</h1><p>Upload a bundle, or author the manifest by hand.</p></div>
+  <span class="sp"></span><div class="radios">
+    <button class="radio" data-m="upload" aria-pressed="${state.mode==="upload"}" type="button">Upload bundle</button>
+    <button class="radio" data-m="author" aria-pressed="${state.mode==="author"}" type="button">Author manually</button>
+  </div></div>${state.mode==="upload"?uploadView():authorView()}</div>`; }
+
+function uploadView(){
+  if(state.pipe==="none")return `<div class="drop" id="drop" tabindex="0" role="button">
+    <div class="big">Drop a skill folder, zip or paste a git ref</div>
+    <div class="sm">manifest.yaml · SKILL.md · scripts/ · schemas/ · examples/</div></div>
+    <p class="note">Machine-proposed skills enter here too. Distillation gets no shortcut past the gate.</p>`;
+  const fx=state.fixed, done=state.pipeStep;
+  const stages=[
+   {n:"Structure",d:"manifest.yaml, SKILL.md, scripts/recon.py, schemas ×2, examples ×4",t:"0.1s"},
+   {n:"Manifest schema",d:"validates against registry v2",t:"0.1s"},
+   {n:"Static analysis",d:"no shell-out, no eval, no direct network calls",t:"0.9s"},
+   {n:"Dependencies",d:fx?"s3.read ✓ · spark.rest v2 ✓":"s3.read resolves · spark.rest v1 deprecated",t:"0.3s",bad:!fx},
+   {n:"Smoke test",d:fx?"4 of 4 examples pass under production limits":"3 of 4 pass · example 4 exceeded the 120s wall clock",t:"38s",bad:!fx},
+   {n:"Collision check",d:fx?"max cosine 0.61 vs cortex-stage-timeline":"cosine 0.88 vs spark-skew-explain, above the 0.85 gate",t:"0.2s",bad:!fx},
+   {n:"Sign and publish",d:fx?"signed by platform-registry · v1.0.0":"blocked by three failures above",t:"—",bad:!fx}];
+  return `<div class="two"><div>
+    <div class="pipe">${stages.map((s,i)=>{
+      const cls=i<done?(s.bad?"bad":"ok"):i===done?"run":"idle";
+      return `<div class="pstage ${cls}"><span class="ic"></span><div><div class="nm">${s.n}</div>
+        <div class="de">${i<=done?esc(s.d):"queued"}</div></div><span class="t">${i<done?s.t:""}</span></div>`;}).join("")}</div>
+    ${done>=7?(fx
+      ?`<p class="note" style="color:var(--olive)">Admitted. Bundle stored at sha256:e4419b2c… and the description embedded into the index.</p>
+        <button class="btn gap" data-act="reset" type="button">Upload another</button>`
+      :`<p class="note" style="color:var(--brick)">Rejected. The collision is the one that matters — two skills with the same description make the router coin-flip forever.</p>
+        <button class="btn pri gap" data-act="fix" type="button">Apply fixes and retry</button>
+        <button class="btn gap" data-act="reset" type="button">Discard</button>`):""}
+  </div><div><div class="nsec" style="padding:0;margin:0 0 8px">detected manifest</div>
+    <pre class="code">${manifestYaml({id:"vendor-pricing-recon",ver:"1.0.0",kind:"executable",trust:"user",
+      desc:"Reconcile vendor pricing against internal marks and flag breaks above a threshold.",
+      tools:["s3.read","spark.rest"],caps:["net:egress:gateway","aws:s3:write:landing/*","cpu:1","mem:1Gi",fx?"wall:300s":"wall:120s"],
+      img:"python-3.12-slim",entry:"scripts/recon.py"})}</pre></div></div>`;
+}
+function authorView(){
+  const f=state.form, exec=f.kind!=="prompt";
+  return `<div class="two"><div class="panel pad">
+    <div class="field"><label>Skill id</label><input type="text" data-f="id" value="${esc(f.id)}"></div>
+    <div class="field"><label>Kind</label><div class="radios">${["prompt","executable","hybrid"].map(k=>
+      `<button class="radio" data-k="${k}" aria-pressed="${f.kind===k}" type="button">${k}</button>`).join("")}</div>
+      <div class="hint">${f.kind==="prompt"?"Body only. No sandbox, no credentials.":"Ships scripts. Runs in Lambda under declared caps."}</div></div>
+    <div class="field"><label>Description — this is the retrieval surface</label>
+      <textarea data-f="desc" rows="3">${esc(f.desc)}</textarea>
+      <div class="hint ${f.desc.length<40?"warn":""}">${f.desc.length} chars · ${f.desc.length<40?"too short to retrieve reliably":"nearest existing skill 0.42 cosine, clear"}</div></div>
+    <div class="field"><label>Requires tools</label><div class="chips">${TOOLS.map(t=>
+      `<button class="tog" data-t="${t}" aria-pressed="${f.tools.includes(t)}" type="button">${t}</button>`).join("")}</div></div>
+    ${exec?`<div class="field"><label>Capabilities</label><div class="chips">${CAPS.map(c=>
+      `<button class="tog" data-c="${c}" aria-pressed="${f.caps.includes(c)}" type="button">${esc(c)}</button>`).join("")}</div></div>
+    <div class="field"><label>Runtime image</label><select data-f="img">${["python-3.12-slim","python-3.12-datasci","node-20"].map(i=>
+      `<option ${f.img===i?"selected":""}>${i}</option>`).join("")}</select></div>
+    <div class="field"><label>Entrypoint</label><input type="text" data-f="entry" value="${esc(f.entry)}"></div>`:""}
+    <button class="btn pri" type="button" data-act="publish"
+      ${missingSlots().length?"disabled":""}>Run validation</button>
+    <p class="note">${missingSlots().length
+      ? "Upload the missing files below to enable validation."
+      : "Manifest and bundle both complete."}</p></div>
+  <div><div class="nsec" style="padding:0;margin:0 0 8px">manifest.yaml</div>
+    <pre class="code">${manifestYaml(f)}</pre>
+    ${exec?`<div class="nsec" style="padding:0;margin:16px 0 8px">generated STS session policy</div>
+      <pre class="code">${stsPolicy(f)}</pre>
+      <p class="note">Derived from capabilities. It intersects with the skill execution role, so it can only ever narrow what that role already permits.</p>`
+    :`<p class="note gap">Prompt skills get no credentials and no runtime. Nothing to generate.</p>`}</div></div>
+  <div class="panel gap"><div class="ptitle">Bundle contents</div><div class="pad">
+    <div class="drop2" id="drop2">
+      <div class="big">Drop your skill folder here</div>
+      <div class="sm">routed by path — .py to scripts/, in.json and out.json to schemas/, the rest to assets/</div>
+      <div class="dbtns">
+        <label class="btn">Choose folder<input type="file" data-up webkitdirectory directory multiple hidden></label>
+        <label class="btn">Choose files<input type="file" data-up multiple hidden></label>
+      </div>
+    </div>
+    ${(()=>{const miss=missingSlots(), keys=Object.keys(state.files).sort();
+      return `<div class="two gap" style="grid-template-columns:1fr 1fr">
+      <div><div class="nsec" style="padding:0;margin:0 0 8px">required for a ${esc(state.form.kind)} skill</div>
+        <div class="ftree">
+          <div class="fitem"><span class="fn">manifest.yaml</span><span class="fr opt">generated above</span></div>
+          ${REQ_SLOTS(state.form).map(s=>`<div class="fitem">
+            <span class="fn">${esc(s)}</span>
+            <span class="fr ${slotFilled(s)?"ok":"must"}">${slotFilled(s)?"present":"missing"}</span></div>`).join("")}
+          <div class="fitem"><span class="fn">assets/</span><span class="fr opt">optional</span></div>
+        </div>
+        <p class="note">${miss.length
+          ? `Publish blocked — ${miss.length} required item${miss.length>1?"s":""} still missing.`
+          : "Every required file present. Ready to validate."}</p></div>
+      <div><div class="nsec" style="padding:0;margin:0 0 8px">uploaded · ${keys.length} file${keys.length===1?"":"s"}</div>
+        ${keys.length?`<div class="ftree">${keys.map(k=>`
+          <button class="fitem${state.file===k?" on":""}" data-file="${esc(k)}" type="button">
+            <span class="fn">${esc(k)}</span>
+            <span class="fr opt">${fmtSize(state.files[k].size)}</span></button>`).join("")}</div>
+          <button class="btn gap" data-act="clearfiles" type="button">Clear all</button>`
+        :`<p class="note" style="margin:0">Nothing uploaded yet.</p>`}</div>
+    </div>`;})()}
+    ${state.file&&state.files[state.file]?`<div class="gap">
+      <div class="nsec" style="padding:0;margin:0 0 6px">${esc(state.file)} · ${fmtSize(state.files[state.file].size)}</div>
+      ${state.files[state.file].text!=null
+        ? `<pre class="code" style="max-height:300px;overflow:auto">${esc(state.files[state.file].text.slice(0,4000))}</pre>
+           <p class="note">Read-only. Edit in your own editor and drop it again — this form owns the manifest, not the code.</p>`
+        : `<p class="note" style="margin:0">Binary — carried in the bundle, not previewed.</p>`}</div>`:""}
+  </div></div></div>`;
+}
+
+V.runs=()=>{
+  const sel=state.run!=null?RUNS[state.run]:null, d=sel?RUNDETAIL[sel.st]:null;
+  return `<div class="scroll">
+  <div class="vhead"><div><h1>Runs</h1><p>Lambda invocations across every runtime image, last 24 hours.</p></div></div>
+  <div class="stats">
+    <div class="stat"><div class="k">Invocations</div><div class="v">3,417</div><div class="d">+12% on yesterday</div></div>
+    <div class="stat"><div class="k">p50 / p95</div><div class="v">1.9s</div><div class="d">p95 8.4s</div></div>
+    <div class="stat"><div class="k">Cold start</div><div class="v">6.1%</div><div class="d">208 of 3,417</div></div>
+    <div class="stat"><div class="k">Failures</div><div class="v">31</div><div class="d">0.9% · 3 kinds</div></div>
+    <div class="stat"><div class="k">Spilled to S3</div><div class="v">61 GB</div><div class="d">vs 4.1 MB returned</div></div>
+  </div>
+  <div class="panel"><table class="tbl"><thead><tr><th>Time</th><th>Skill</th><th>Image</th><th>Cold</th>
+    <th class="n">Duration</th><th class="n">CPU</th><th class="n">Mem</th><th class="n">Egress</th>
+    <th class="n">Returned</th><th>Status</th></tr></thead>
+    <tbody>${RUNS.map((r,i)=>`<tr data-run2="${i}" aria-selected="${state.run===i}">
+      <td class="m dim">${r.t}</td><td class="m">${esc(r.id)}</td><td class="m dim">${r.img}</td>
+      <td class="m dim">${r.cold?"yes":"—"}</td>
+      <td class="n">${r.ms>=1000?(r.ms/1000).toFixed(1)+"s":r.ms+"ms"}</td>
+      <td class="n">${r.cpu}%</td><td class="n dim">${r.mem}</td><td class="n dim">${r.eg}</td>
+      <td class="n dim">${r.out}</td><td><span class="badge b-${r.st==="ok"?"ok":"fail"}">${r.st}</span></td></tr>`).join("")}
+    </tbody></table></div>
+  ${sel?`<div class="panel gap"><div class="ptitle">${esc(sel.id)} · ${sel.t} · invocation envelope</div>
+    <div class="pad two"><dl class="kv">
+      <dt>runtime</dt><dd>lambda · python-3.12-${sel.img}</dd>
+      <dt>cold start</dt><dd>${sel.cold?"yes · 310ms":"no · warm pool hit"}</dd>
+      <dt>bundle</dt><dd>signature verified</dd>
+      <dt>limits</dt><dd>cpu 2 · mem 2GiB · wall 120s</dd>
+      <dt>used</dt><dd>${sel.cpu}% cpu · ${sel.mem}</dd>
+      ${d.v.map(x=>`<dt>${x[0]}</dt><dd class="${x[2]}">${esc(x[1])}</dd>`).join("")}</dl>
+    <p class="note" style="margin-top:0">${d.msg}</p></div></div>`
+   :`<p class="note">Select a row for the invocation envelope. Four outcomes are represented and each reads differently.</p>`}</div>`;
+};
+
+V.storage=()=>`<div class="scroll">
+  <div class="vhead"><div><h1>Storage</h1><p>Bundles, landed data and traces. Three buckets, three lifecycles.</p></div></div>
+  <div class="stats">
+    <div class="stat"><div class="k">Bundles</div><div class="v">1,240</div><div class="d">4.8 GB</div></div>
+    <div class="stat"><div class="k">Landing</div><div class="v">2.1 TB</div><div class="d">parquet, dt-partitioned</div></div>
+    <div class="stat"><div class="k">Traces</div><div class="v">318 GB</div><div class="d">JSONL · Athena</div></div>
+    <div class="stat"><div class="k">Redshift</div><div class="v">2</div><div class="d">of 41 tables promoted</div></div>
+  </div>
+  <div class="bar"><i style="background:var(--accent);width:0.2%"></i><i style="background:var(--olive);width:87%"></i>
+    <i style="background:var(--brick);width:12.8%"></i></div>
+  <div class="bleg"><span><em style="background:var(--accent)"></em>bundles 4.8 GB</span>
+    <span><em style="background:var(--olive)"></em>landing 2.1 TB</span>
+    <span><em style="background:var(--brick)"></em>traces 318 GB</span></div>
+  <div class="two gap">
+    <div class="panel"><div class="ptitle">s3://atlas-bundles · content-addressed</div><div class="pad tree">
+      <div class="dir">sha256/<span class="sz">1,240 objects</span></div>
+      <div class="lv2">b204ee7a…/bundle.tar.zst<span class="sz">96 KB</span></div>
+      <div class="lv3 dir">vendor-pricing-to-lake@1.0.0<span class="sz">1 ref</span></div>
+      <div class="lv2">c71d0f38…/bundle.tar.zst<span class="sz">64 KB</span></div>
+      <div class="lv3 dir">platform-doc-reader@2.3.0<span class="sz">4 refs</span></div>
+      <div class="lv2">4c81f0ad…/bundle.tar.zst<span class="sz">224 KB</span></div>
+      <div class="lv3 dir">repo-symbol-reader@1.6.2<span class="sz">2 refs</span></div>
+      <p class="note">Object lock on, versioning on, no deletes. The hash is the version, so a bundle is never mutated — only superseded.</p></div></div>
+    <div class="panel"><div class="ptitle">s3://atlas-landing · skill output</div><div class="pad tree">
+      <div class="dir">vendor-pricing/<span class="sz">1.4 TB</span></div>
+      <div class="lv2 dir">dt=2026-07-14/<span class="sz">3.1 GB</span></div>
+      <div class="lv3">part-0000.parquet<span class="sz">1.1 GB</span></div>
+      <div class="lv2 dir">dt=2026-07-13/<span class="sz">136 MB</span></div>
+      <div class="dir">eventlog-triage/<span class="sz">0.7 TB</span></div>
+      <div class="lv2 dir">turn-8841/stage=14/<span class="sz">88 MB</span></div>
+      <p class="note">Registered with Glue as Iceberg. Two tables promoted into Redshift because a dashboard needed sub-second aggregates; the other 39 are served by Athena.</p></div></div>
+  </div></div>`;
+
+function explainView(){
+  const plain=state.plain!==false;
+  return `<div class="scroll">
+  <div class="vhead"><div><h1>How it works</h1>
+    <p>What happens between asking a question and getting an answer, in seven steps.</p></div>
+    <span class="sp"></span>
+    <div class="tabs" style="margin:0">
+      <button class="fchip" data-arch="explain" aria-pressed="true" type="button">How it works</button>
+      <button class="fchip" data-arch="components" aria-pressed="false" type="button">Components</button>
+      <button class="fchip" data-arch="deployment" aria-pressed="false" type="button">Deployment</button>
+      <button class="fchip" data-arch="mmd" aria-pressed="false" type="button">Mermaid source</button>
+    </div></div>
+  <div class="filters" style="margin-bottom:16px">
+    <button class="fchip" data-plain="1" aria-pressed="${plain}" type="button">Plain English</button>
+    <button class="fchip" data-plain="0" aria-pressed="${!plain}" type="button">Technical</button>
+    <span class="note" style="margin:0 0 0 6px">Same diagram, two vocabularies.</span>
+  </div>
+  <div class="two archgrid">
+    <div class="panel pad">${explainSvg(plain)}</div>
+    <div>${EXPLAIN.map((e,i)=>`<div class="estep">
+      <span class="enum">${i+1}</span>
+      <div><div class="eh">${esc(plain?e.p:e.t)}</div>
+        <p class="ep">${esc(plain?e.pd:e.td)}</p>
+        <div class="ewho">${esc(e.who)}</div></div></div>`).join("")}</div>
+  </div>
+  <div class="panel gap"><div class="ptitle">The short version</div><div class="pad">
+    <p style="margin:0;color:var(--muted);max-width:78ch">It works like a building with a front desk.
+    You ask at reception. Reception knows which specialist handles your kind of question, out of about
+    a thousand of them. Before that specialist starts, security checks their badge and issues a key card
+    that opens one door and expires shortly afterwards. They work in a sealed room with a clock on the
+    wall. Anything bulky they produce is left in the warehouse and you are handed the receipt rather than
+    the pallet. Everything that leaves the building is logged on the way out.</p></div></div>
+  </div>`;
+}
+
+V.arch=()=>{
+  const f=FLOWS[state.flow], cur=state.fcur;
+  const lit=new Set(f.steps.slice(0,cur+1).map(s=>s.id));
+  const now=cur>=0?f.steps[cur].id:null;
+  const sel=state.archNode||now||"router", D=NODES[sel];
+  const tab=state.archTab;
+  const cls=n=>n===1?"c1":n<=2?"c2":"c4";
+  const map=CGROUPS.map(g=>`<div class="cgroup" data-label="${esc(g.t)}"${g.lane?' data-lane="write"':''}>
+      <div class="crow ${cls(g.n.length)}">${g.n.map(id=>`
+        <button class="cnode" data-cn="${id}" ${lit.has(id)?'data-lit="1"':''} ${id===now?'data-now="1"':''}
+          aria-current="${sel===id}" type="button">
+          <span class="nm">${esc(NODES[id].n)}</span><span class="sb">${esc(SUBS[id])}</span></button>`).join("")}
+      </div></div>`).join("");
+
+  if(tab==="explain")return explainView();
+  return `<div class="scroll">
+  <div class="vhead"><div><h1>Architecture</h1>
+    <p>Three paths run through the same components. Pick one, then walk it a step at a time.</p></div>
+    <span class="sp"></span>
+    <div class="tabs" style="margin:0">
+      <button class="fchip" data-arch="explain" aria-pressed="${tab==="explain"}" type="button">How it works</button>
+      <button class="fchip" data-arch="components" aria-pressed="${tab==="components"}" type="button">Components</button>
+      <button class="fchip" data-arch="deployment" aria-pressed="${tab==="deployment"}" type="button">Deployment</button>
+      <button class="fchip" data-arch="mmd" aria-pressed="${tab==="mmd"}" type="button">Mermaid source</button>
+    </div></div>
+  <div class="two archgrid">
+    <div>${tab==="components"?map
+      :tab==="deployment"?`<div class="panel pad">${archSvg(new Set())}</div>`
+      :`<div class="panel pad"><pre class="code" style="white-space:pre-wrap">${esc(ARCH_MMD)}</pre>
+         <p class="note">Paste into Confluence, GitHub or any Mermaid-aware renderer.</p></div>`}</div>
+    <div class="panel"><div class="ptitle">Trace a path</div><div class="pad">
+      <div class="tabs">${Object.keys(FLOWS).map(k=>
+        `<button class="fchip" data-flow="${k}" aria-pressed="${state.flow===k}" type="button">${FLOWS[k].name}</button>`).join("")}</div>
+      <p class="note" style="margin:0 0 12px">${esc(f.note)}</p>
+      <div class="strace">${f.steps.map((s,n)=>
+        `<div class="srow${n<=cur?"":" dimmed"}"><span class="ph">${esc(s.ph)}</span>
+         <span class="de">${esc(s.d)}</span><span class="tm">${n<=cur?esc(s.t):""}</span></div>`).join("")}</div>
+      <div class="transport" style="margin-top:14px">
+        <button class="tb" id="fprev" type="button" aria-label="Previous"><svg viewBox="0 0 12 12"><path d="M9.5 1v10L2 6z"/></svg></button>
+        <button class="tb" id="fplay" type="button" aria-label="Play"><svg viewBox="0 0 12 12"><path d="${state.fplaying?"M2 1h3v10H2zM7 1h3v10H7z":"M2.5 1v10L10 6z"}"/></svg></button>
+        <button class="tb" id="fnext" type="button" aria-label="Next"><svg viewBox="0 0 12 12"><path d="M8.4 1H10v10H8.4zM1 1v10L7.5 6z"/></svg></button>
+        <span class="tcount"><b>${cur+1}</b>/${f.steps.length}</span>
+      </div>
+    </div></div>
+  </div>
+  <div class="panel gap"><div class="ptitle">${esc(D.g)} · ${esc(D.n)}</div><div class="pad two">
+    <div><p style="margin:0;color:var(--muted);max-width:60ch">${esc(D.d)}</p>
+      <div class="faildesc"><b>Fails as</b>${esc(D.f)}</div></div>
+    <div class="vizbox"><div class="vizcap">${esc(D.cap)}</div>${VREND[D.viz.type](D.viz)}</div>
+  </div></div></div>`;
+};
+
+/* ================== helpers ================== */
+function fmtSize(b){return b<1024?b+" B":b<1048576?(b/1024).toFixed(1)+" KB":(b/1048576).toFixed(1)+" MB";}
+function routeFile(path){
+  const parts=path.split("/"), base=parts[parts.length-1], low=base.toLowerCase();
+  const dir=parts.length>1?parts[parts.length-2].toLowerCase():"";
+  if(/^manifest\.ya?ml$/.test(low))                  return "manifest.yaml";
+  if(low.endsWith(".md"))                            return "SKILL.md";
+  if(dir==="examples"||/^example/.test(low))         return "examples/"+base;
+  if(low==="in.json"||/^input.*\.json$/.test(low))   return "schemas/in.json";
+  if(low==="out.json"||/^output.*\.json$/.test(low)) return "schemas/out.json";
+  if(dir==="schemas")                                return "schemas/"+base;
+  if(low.endsWith(".py")||low.endsWith(".js"))       return "scripts/"+base;
+  return "assets/"+base;
+}
+const REQ_SLOTS=f=>f.kind==="prompt"?["SKILL.md"]
+  :["SKILL.md","scripts/","schemas/in.json","schemas/out.json","examples/"];
+function slotFilled(pat){
+  return Object.keys(state.files).some(k=>pat.endsWith("/")?k.startsWith(pat):k===pat);
+}
+function missingSlots(){return REQ_SLOTS(state.form).filter(s=>!slotFilled(s));}
+
+function manifestYaml(f){
+  const L=[`<span class="c1">id</span>: ${esc(f.id||"unnamed")}`,
+    `<span class="c1">version</span>: ${esc(f.ver||"0.1.0")}`,
+    `<span class="c1">kind</span>: ${esc(f.kind)}`,
+    `<span class="c1">trust</span>: ${esc(f.trust||"user")}`,
+    `<span class="c1">description</span>: <span class="c3">&gt;</span>`];
+  ((f.desc||"—").match(/.{1,50}(\s|$)/g)||["—"]).forEach(l=>L.push("  "+esc(l.trim())));
+  L.push(`<span class="c1">requires</span>:`,`  <span class="c2">tools</span>: [${(f.tools||[]).map(esc).join(", ")}]`);
+  if(f.kind!=="prompt"){
+    L.push(`  <span class="c2">capabilities</span>:`);
+    (f.caps&&f.caps.length?f.caps:["—"]).forEach(c=>L.push(`    - ${esc(c)}`));
+    L.push(`<span class="c1">runtime</span>:`,`  <span class="c2">image</span>: ${esc(f.img)}`,
+      `  <span class="c2">entrypoint</span>: ${esc(f.entry)}`,`<span class="c1">io</span>:`,
+      `  <span class="c2">input_schema</span>: schemas/in.json`,`  <span class="c2">output_schema</span>: schemas/out.json`);
+  }
+  return L.join("\n");
+}
+function stsPolicy(f){
+  const acts=[],res=[];
+  (f.caps||[]).forEach(c=>{
+    if(c.startsWith("aws:s3:write")){acts.push("s3:PutObject");res.push("arn:aws:s3:::"+c.split(":").pop());}
+    if(c.startsWith("aws:s3:read")){acts.push("s3:GetObject");res.push("arn:aws:s3:::"+c.split(":").pop());}});
+  if(!acts.length)return `<span class="c3">// no aws capabilities declared\n// the broker mints no credentials</span>`;
+  return `{
+  <span class="c1">"Version"</span>: "2012-10-17",
+  <span class="c1">"Statement"</span>: [{
+    <span class="c1">"Effect"</span>: "Allow",
+    <span class="c1">"Action"</span>: [${[...new Set(acts)].map(a=>`"${a}"`).join(", ")}],
+    <span class="c1">"Resource"</span>: [
+${[...new Set(res)].map(r=>`      <span class="c2">"${r}/\${tenant}/\${turn_id}/*"</span>`).join(",\n")}
+    ]
+  }],
+  <span class="c1">"DurationSeconds"</span>: 900
+}`;
+}
+
+/* ================== playback + wiring ================== */
+function setTheme(t){
+  state.theme=t;
+  document.documentElement.setAttribute("data-theme",t);
+  document.querySelectorAll("#themes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));
+}
+document.getElementById("themes").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-t]"); if(b)setTheme(b.dataset.t);
+});
+
+function fstop(){state.fplaying=false;clearTimeout(state.ftimer);}
+function fgo(i){
+  const n=FLOWS[state.flow].steps.length;
+  state.fcur=Math.max(-1,Math.min(n-1,i)); state.archNode=null; render();
+}
+function ftick(){
+  const n=FLOWS[state.flow].steps.length;
+  if(state.fcur>=n-1){fstop();render();return;}
+  state.ftimer=setTimeout(()=>{state.fcur++;state.archNode=null;render();ftick();},reduced?40:820);
+}
+function fplay(){
+  if(state.fcur>=FLOWS[state.flow].steps.length-1)state.fcur=-1;
+  state.fplaying=true;render();ftick();
+}
+
+function render(){
+  document.querySelectorAll(".mitem").forEach(b=>b.setAttribute("aria-current",b.dataset.v===state.view));
+  viewEl.innerHTML=V[state.view]();
+  document.getElementById("topstate").textContent =
+    state.view!=="chat"?"ready":!state.cmd?"idle":state.cursor>=DEMOS[state.cmd].ev.length-1?"turn complete":"streaming";
+  if(state.view==="chat"){
+    grow(document.getElementById("ci"));
+    const th=document.getElementById("thread");
+    if(th)requestAnimationFrame(()=>th.scrollTop=th.scrollHeight);
+    const p=document.getElementById("prev"),n=document.getElementById("next");
+    const len=state.cmd?DEMOS[state.cmd].ev.length:0;
+    if(p)p.disabled=state.cursor<0; if(n)n.disabled=!state.cmd||state.cursor>=len-1;
+  }
+}
+function stopPlay(){state.playing=false;clearTimeout(state.timer);}
+function tick(){
+  const ev=DEMOS[state.cmd].ev;
+  if(state.cursor>=ev.length-1){stopPlay();render();return;}
+  const next=ev[state.cursor+1];
+  const ms=reduced?40:(next.t==="step"?190:820);
+  state.timer=setTimeout(()=>{state.cursor++;render();tick();},ms);
+}
+function play(){
+  if(!state.cmd)return;
+  if(state.cursor>=DEMOS[state.cmd].ev.length-1)state.cursor=-1;
+  state.playing=true;render();tick();
+}
+function runCmd(n){
+  if(!DEMOS[n])return;
+  stopPlay();state.view="chat";state.cmd=n;state.cursor=-1;state.slash=false;state.input="";
+  render();play();
+}
+menuEl.addEventListener("click",e=>{
+  const b=e.target.closest(".mitem"); if(!b)return;
+  stopPlay();state.view=b.dataset.v;state.sel=null;state.run=null;render();
+});
+viewEl.addEventListener("click",e=>{
+  const t=e.target, hit=s=>t.closest(s);
+  const sb=hit("[data-sub]");    if(sb){state.sub=sb.dataset.sub;state.sel=null;render();return;}
+  const kd=hit("[data-kind]");   if(kd){state.filter=kd.dataset.kind;render();return;}
+  const rc=hit("[data-run]");    if(rc){runCmd(rc.dataset.run);return;}
+  const pk=hit("[data-pick]");   if(pk){runCmd(pk.dataset.pick);return;}
+  const fl=hit("[data-flow]");   if(fl){fstop();state.flow=fl.dataset.flow;state.fcur=-1;state.archNode=null;render();return;}
+  if(t.closest("#fplay")){state.fplaying?(fstop(),render()):fplay();return;}
+  if(t.closest("#fnext")){fstop();fgo(state.fcur+1);return;}
+  if(t.closest("#fprev")){fstop();fgo(state.fcur-1);return;}
+  const ar=hit("[data-arch]");   if(ar){state.archTab=ar.dataset.arch;render();return;}
+  const cn=hit("[data-cn]");     if(cn){state.archNode=cn.dataset.cn;render();return;}
+  const tr=hit("[data-tool]");   if(tr){state.tool=state.tool===tr.dataset.tool?null:tr.dataset.tool;render();return;}
+  const ff=hit("[data-file]");   if(ff){state.file=ff.dataset.file;render();return;}
+  const pl=hit("[data-plain]");  if(pl){state.plain=pl.dataset.plain==="1";render();return;}
+  const row=hit("[data-sel]");   if(row){state.sel=state.sel===row.dataset.sel?null:row.dataset.sel;render();return;}
+  const r2=hit("[data-run2]");   if(r2){const i=+r2.dataset.run2;state.run=state.run===i?null:i;render();return;}
+  const md=hit("[data-m]");      if(md){state.mode=md.dataset.m;render();return;}
+  const dp=hit("#drop");         if(dp){runPipe();return;}
+  const k=hit("[data-k]");       if(k){state.form.kind=k.dataset.k;render();return;}
+  const tg=hit(".tog[data-t]");  if(tg){toggle(state.form.tools,tg.dataset.t);render();return;}
+  const cg=hit("[data-c]");      if(cg){toggle(state.form.caps,cg.dataset.c);render();return;}
+  if(t.closest("#send")){doSend();return;}
+  if(t.closest("[data-slashopen]")){state.input="/";state.slash=true;state.slashSel=0;
+    render();const n=document.getElementById("ci");if(n){n.focus();n.setSelectionRange(1,1);}return;}
+  if(t.closest("#play")){state.playing?(stopPlay(),render()):play();return;}
+  if(t.closest("#next")){stopPlay();state.cursor++;render();return;}
+  if(t.closest("#prev")){stopPlay();state.cursor--;render();return;}
+  const act=hit("[data-act]");
+  if(act){const a=act.dataset.act;
+    if(a==="fix"){state.fixed=true;runPipe();}
+    if(a==="reset"){state.pipe="none";state.pipeStep=0;state.fixed=false;render();}
+    if(a==="clearfiles"){state.files={};state.file=null;render();}
+    if(a==="publish"){state.mode="upload";state.fixed=true;runPipe();}}
+});
+viewEl.addEventListener("input",e=>{
+  const el=e.target;
+  if(el.id==="ci"){
+    state.input=el.value; state.slash=el.value.startsWith("/"); state.slashSel=0;
+    const p=el.selectionStart; render();
+    const n=document.getElementById("ci");
+    if(n){n.focus();n.setSelectionRange(p,p);grow(n);} return;
+  }
+  if(el.id==="q"){state.q=el.value;const p=el.selectionStart;render();
+    const n=document.getElementById("q");if(n){n.focus();n.setSelectionRange(p,p);}return;}
+  const key=el.dataset.f;
+  if(key){state.form[key]=el.value;const p=el.selectionStart,tag=el.tagName;render();
+    const n=viewEl.querySelector(`[data-f="${key}"]`);
+    if(n){n.focus();if(tag!=="SELECT"&&n.setSelectionRange)n.setSelectionRange(p,p);}}
+});
+viewEl.addEventListener("keydown",e=>{
+  if(e.target.id!=="ci")return;
+  const list=CMDS.filter(c=>c.n.includes(state.input.slice(1).toLowerCase()));
+  if(state.slash&&list.length){
+    if(e.key==="ArrowDown"){e.preventDefault();state.slashSel=(state.slashSel+1)%list.length;render();document.getElementById("ci").focus();return;}
+    if(e.key==="ArrowUp"){e.preventDefault();state.slashSel=(state.slashSel-1+list.length)%list.length;render();document.getElementById("ci").focus();return;}
+    if(e.key==="Enter"){e.preventDefault();runCmd(list[state.slashSel].n);return;}
+  }
+  if(e.key==="Escape"){state.slash=false;render();const n=document.getElementById("ci");if(n)n.focus();return;}
+  if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();if(state.input.trim())doSend();}
+});
+addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA")return;
+  if(state.view!=="chat"||!state.cmd)return;
+  if(e.key==="ArrowRight"){stopPlay();state.cursor=Math.min(state.cursor+1,DEMOS[state.cmd].ev.length-1);render();}
+  if(e.key==="ArrowLeft"){stopPlay();state.cursor=Math.max(state.cursor-1,-1);render();}
+});
+function runPipe(){
+  state.pipe="run";state.pipeStep=0;render();
+  const step=()=>{state.pipeStep++;render();if(state.pipeStep<7)setTimeout(step,state.pipeStep===4?900:520);};
+  setTimeout(step,520);
+}
+function grow(el){if(!el)return;el.style.height="auto";
+  el.style.height=Math.min(el.scrollHeight,184)+"px";}
+function doSend(){
+  const v=state.input.trim();
+  runCmd(DEMOS[v]?v:(list0(v)||"/read-doc"));
+}
+function list0(v){const m=CMDS.find(c=>v&&c.n.startsWith(v.toLowerCase()));return m&&m.n;}
+function ingest(list){
+  const files=[...list]; let left=files.length;
+  if(!left)return;
+  files.forEach(file=>{
+    const path=file.webkitRelativePath||file.name;
+    const slot=routeFile(path);
+    const done=text=>{
+      state.files[slot]={size:file.size,text:text};
+      if(--left===0){state.file=state.file||Object.keys(state.files)[0];render();}
+    };
+    if(file.size>512000||/\.(png|jpe?g|gif|zip|parquet|pdf|woff2?)$/i.test(path)){done(null);return;}
+    const r=new FileReader();
+    r.onload=()=>done(String(r.result));
+    r.onerror=()=>done(null);
+    r.readAsText(file);
+  });
+}
+viewEl.addEventListener("change",e=>{
+  if(e.target.dataset && e.target.dataset.up!==undefined) ingest(e.target.files);
+});
+["dragenter","dragover"].forEach(ev=>viewEl.addEventListener(ev,e=>{
+  const z=e.target.closest&&e.target.closest("#drop2"); if(!z)return;
+  e.preventDefault(); z.classList.add("over");
+}));
+viewEl.addEventListener("dragleave",e=>{
+  const z=e.target.closest&&e.target.closest("#drop2"); if(z)z.classList.remove("over");
+});
+viewEl.addEventListener("drop",e=>{
+  const z=e.target.closest&&e.target.closest("#drop2"); if(!z)return;
+  e.preventDefault(); z.classList.remove("over");
+  ingest(e.dataTransfer.files);
+});
+
+function toggle(a,v){const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);}
+render();
+</script>
+</body>
+</html>
